@@ -11,9 +11,29 @@ Challenge a friend or practice against a bot on **Killhouse** or **Courtyard**. 
 3. Your friend opens the link and clicks **Join**. You can also share the five-character room code.
 4. Both players click **Ready up**. Use the countdown to choose a weapon.
 
-Use a desktop browser with WebGL 2, a mouse and a keyboard. Some networks block peer-to-peer connections. If a room is unreachable, check that the host tab is still open and try a fresh invite.
+Phones, tablets and desktop players can share a room. Use a recent browser with WebGL 2. Keep the game in the foreground. Some networks block peer-to-peer connections. If a room is unreachable, check that the host tab is still open and try a fresh invite.
 
-## Controls
+## Phone and tablet controls
+
+Open the game in landscape for the widest view. Portrait works too. Touch controls appear automatically on touch devices. On hybrid devices, use **Settings → Controls** to choose Touch or Mouse & keyboard. You can tune touch sensitivity there.
+
+| Action | Touch input |
+| --- | --- |
+| Move and sprint | Drag the left stick. Push it to the edge to sprint. |
+| Look and shoot | Swipe in open space to look. Hold either bullet button to fire and drag it to adjust your aim. |
+| Aim or scope | Tap the crosshair to toggle. |
+| Crouch or slide | Tap the crouching player to toggle crouch. Tap it while sprinting to slide. Hold through the slide to stay low until release. |
+| Jump | Tap the jumping player. |
+| Weapons and reload | Tap a weapon at the bottom. Tap it again or use the reload button to reload. |
+| Pause or edit | Tap the pause icon. Online rounds continue while the menu is open. |
+
+## Customize the HUD
+
+Choose **HUD** on the main menu or **Edit HUD** while paused. Drag a control or readout, then adjust its size and opacity. The dropdown selects covered items. The arrow button moves the toolbar. **Swap sides** mirrors the touch controls for left-handed play.
+
+Choose **Save** to keep edits, **Cancel** to discard them, or **Reset** then **Save** to return to the default layout. Portrait, landscape, touch and desktop layouts are stored separately in this browser on this site.
+
+## Keyboard and mouse
 
 Open **Controls** from the main menu or press **Esc** during a match and choose **Controls**. Select a primary or alternate slot, then press a key, click a mouse button or scroll the wheel. Changes save automatically in this browser for this site. Press **Esc** to cancel a change, **Backspace** to clear an alternate, or **Reset defaults** to restore the layout below.
 
