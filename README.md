@@ -15,16 +15,21 @@ Use a desktop browser with WebGL 2, a mouse and a keyboard. Some networks block 
 
 ## Controls
 
+Open **Controls** from the main menu or press **Esc** during a match and choose **Controls**. Select a primary or alternate slot, then press a key, click a mouse button or scroll the wheel. Changes save automatically in this browser for this site. Press **Esc** to cancel a change, **Backspace** to clear an alternate, or **Reset defaults** to restore the layout below.
+
 | Action | Input |
 | --- | --- |
 | Move and look | WASD or arrow keys, mouse |
 | Fire and aim | Left click, hold right click |
 | Rifle, shotgun, sniper | 1, 2, 3 or mouse wheel |
 | Reload | R |
-| Jump, dash, crouch | Space, Shift, hold C |
+| Jump | Space |
+| Sprint | Hold either Shift key while moving |
+| Crouch | Hold C |
+| Slide | Press C while sprinting on the ground |
 | Release mouse | Esc |
 
-Esc pauses a bot match. Online rounds continue while your mouse is released.
+Tap crouch to slide in your current direction. Hold it to stay low after sliding, or jump to leave the slide early. Esc always releases the mouse and pauses a bot match. Online rounds continue while your mouse is released.
 
 ## Run locally
 
