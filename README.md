@@ -2,7 +2,23 @@
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
-Play **1v1, 2v2, 3v3 or 4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. The first side to win five rounds takes the match. Each round lasts 75 seconds.
+Play **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team games and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## Free for All
+
+Choose **Online → Free for all**, select a map, then select **Host match**. Pick a limit of 2–8 players and share the invite. Use **Humans only** to play with friends or **Fill all slots** to add Medium bots. You can also play against a room of bots.
+
+Everyone competes individually. The first player to reach **20 kills** wins. You respawn after three seconds with a fresh loadout and your selected weapon. A blue shield protects respawning players for 1.6 seconds. Shooting ends protection immediately. If a guest leaves, a Medium bot takes over their place and score.
+
+## Scoreboard and kill feed
+
+Hold **Tab** or the **bar chart** touch button for kills, deaths and assists. Each player who damaged a victim during their current life gets one assist, except the killer. The scoreboard resets between matches. Rebind it under **Controls → Scoreboard**, or move the touch button in the HUD editor. The kill feed shows the killer, weapon and victim. **HS** marks a headshot.
+
+## Colour and performance
+
+In **Settings**, pick a lobby accent or use **+** for a custom colour. Dark choices lighten for readability. Each browser remembers its own preferences. Friendly and enemy character colours stay consistent.
+
+The HUD shows FPS and, when online, round-trip ping. The host shows the slowest connected guest. **Adaptive** adjusts 3D resolution when frame rates change. **Performance** lowers it to 70% in each dimension. **Full resolution** uses the normal device and pixel limits. These settings leave HUD text sharp. Network latency still depends on the host and each player's connection.
 
 ## Maps
 
@@ -15,7 +31,7 @@ The host chooses the arena before opening a room. All four maps also work in VS 
 | Frostline | 48 × 62 | Alpine satellite station with covered crossings and long flanks for 3v3 and 4v4 |
 | Neon Row | 32 × 38 | Rooftop night market with tight corners and a central ramen stall |
 
-## Play with friends
+## Team matches with friends
 
 1. Choose **Online**, pick the maximum team size and map, optionally enter your name, then select **Host match**.
 2. Send friends the invite link or five-character room code. They can enter a name and select **Join**. Keep the host tab open.
@@ -54,6 +70,7 @@ Open the game in landscape for the widest view. Portrait works too. Touch contro
 | Crouch or slide | Tap the crouching player to toggle crouch. Tap it while sprinting to slide. Hold through the slide to stay low until release. |
 | Jump | Tap the jumping player. |
 | Weapons and reload | Tap a weapon at the bottom. Tap it again or use the reload button to reload. |
+| Scoreboard | Hold the bar chart button. |
 | Pause or edit | Tap the pause icon. Online rounds continue while the menu is open. |
 
 ## Customize the HUD
@@ -76,6 +93,7 @@ Open **Controls** from the main menu or press **Esc** during a match and choose 
 | Sprint | Hold either Shift key while moving |
 | Crouch | Hold C |
 | Slide | Press C while sprinting on the ground |
+| Scoreboard | Hold Tab |
 | Release mouse | Esc |
 
 Tap crouch to slide in your current direction. Hold it to stay low after sliding, or jump to leave the slide early. Esc always releases the mouse and pauses a bot match. Online rounds continue while your mouse is released.
