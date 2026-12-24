@@ -1,15 +1,33 @@
 # Breachline — Arena Duel
 
-[Play in your browser](https://sahilvuppala.github.io/breachline/) · [Open the 1v1 lobby](https://sahilvuppala.github.io/breachline/#online)
+[Play in your browser](https://sahilvuppala.github.io/breachline/) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
-Challenge a friend or practice against a bot on **Killhouse** or **Courtyard**. The first player to win five rounds takes the match. Each round lasts 75 seconds. If time runs out, the player with more HP wins. A tie gives neither player a point.
+Play **1v1, 2v2, 3v3 or 4v4** on Killhouse or Courtyard. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. The first side to win five rounds takes the match. Each round lasts 75 seconds.
 
-## Play a friend
+## Play with friends
 
-1. Choose **Online**, pick a map and click **Host match**.
-2. Use **Copy invite link** and send the link to your opponent. Keep the host tab open.
-3. Your friend opens the link and clicks **Join**. You can also share the five-character room code.
-4. Both players click **Ready up**. Use the countdown to choose a weapon.
+1. Choose **Online**, pick the maximum team size and map, optionally enter your name, then select **Host match**.
+2. Send friends the invite link or five-character room code. They can enter a name and select **Join**. Keep the host tab open.
+3. Join **Alpha** or **Bravo**. If a side is full, request a swap and have a player on that side accept. The host can also **Randomize teams**, change capacity or add bots.
+4. Check the lineup, then everyone selects **Ready up**. The last player’s confirmation starts the countdown. A lineup change clears ready votes.
+
+### Uneven teams and Medium bots
+
+The mode sets a limit per side. Choose **3v3** or **4v4** for five friends. In larger rooms, the following settings work for any number of players up to capacity.
+
+| Host setting | Five players in a 3v3 room | Five players in a 4v4 room |
+| --- | --- | --- |
+| Humans only | 3v2 or 2v3 | 3v2 or 2v3, or assign 4v1 |
+| Balance sides | 3v3 with one Medium bot | 3v3 with one Medium bot for a 3–2 split |
+| Fill all slots | 3v3 with one Medium bot | 4v4 with three Medium bots |
+
+In a **2v2** room with three players, choose **Humans only** for 2v1 or **Balance sides** for 2v2. New players replace lobby bots automatically. The team counts preview the actual lineup before the match.
+
+### Round rules
+
+Eliminate the opposing side to win. Teammates have green markers and friendly fire is off. Eliminated players spectate a surviving teammate until the next round. At the time limit, the side with more survivors wins. Total remaining HP breaks ties. An exact tie gives neither side a point.
+
+In team rooms a Medium bot takes over for a guest who leaves mid-match. If the host leaves, the room closes. After a match the host can return everyone to the same lobby to change sides or play again.
 
 Phones, tablets and desktop players can share a room. Use a recent browser with WebGL 2. Keep the game in the foreground. Some networks block peer-to-peer connections. If a room is unreachable, check that the host tab is still open and try a fresh invite.
 
