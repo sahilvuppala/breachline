@@ -2,7 +2,18 @@
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
-Play **1v1, 2v2, 3v3 or 4v4** on Killhouse or Courtyard. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. The first side to win five rounds takes the match. Each round lasts 75 seconds.
+Play **1v1, 2v2, 3v3 or 4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. The first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## Maps
+
+The host chooses the arena before opening a room. All four maps also work in VS Bot.
+
+| Map | Play area | Layout |
+| --- | --- | --- |
+| Killhouse | 26 × 30 | Close quarters in a warehouse |
+| Courtyard | 34 × 46 | Stone arches and open sightlines |
+| Frostline | 48 × 62 | Alpine satellite station with covered crossings and long flanks for 3v3 and 4v4 |
+| Neon Row | 32 × 38 | Rooftop night market with tight corners and a central ramen stall |
 
 ## Play with friends
 
