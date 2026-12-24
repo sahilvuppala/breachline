@@ -2,7 +2,23 @@
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
-Play **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team games and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## Team Deathmatch
+
+Choose **Online → Team DM → Host match**. Select the team size in the room, pick sides, shuffle, or fill spots with Medium bots. The first team to **40 kills** wins. Friendly fire is off. Players respawn in three seconds with their last weapon and a brief shield that breaks when they shoot.
+
+## Armory and streaks
+
+Open **Armory** from the menu or while paused. Select a rifle, shotgun or sniper and choose a finish. Drag the 3D model to rotate it. Your finishes are visible to other players. Press **F** to inspect your weapon or tap the eye on touch devices. Shooting, aiming, sprinting and reloading interrupt inspection. You can change the key in Controls or move the eye in the HUD editor.
+
+**Armory → Crosshair** has a live preview. Choose a cross, dot, ring or T, then adjust colour, size, thickness, opacity, gap, centre dot, outline and movement spread. Settings save in this browser. Aiming keeps a centre point.
+
+Get two or more kills without dying for streak callouts and audio cues. Five kills and subsequent multiples of five also show up for other players. Dying resets your streak.
+
+## Map voting
+
+After each online match, click a map on the results screen. Everyone sees the tally and can change their vote until the host continues. The host can continue after ten seconds or once everyone votes. A tie is decided randomly among the leading maps. No votes keeps the current map.
 
 ## Free for All
 
@@ -30,6 +46,13 @@ The host chooses the arena before opening a room. All four maps also work in VS 
 | Courtyard | 34 × 46 | Stone arches and open sightlines |
 | Frostline | 48 × 62 | Alpine satellite station with covered crossings and long flanks for 3v3 and 4v4 |
 | Neon Row | 32 × 38 | Rooftop night market with tight corners and a central ramen stall |
+
+## Hosting choices
+
+- **Host match** lets you play with friends on the same device you host from. Guests join with the link or code.
+- On GitHub Pages, use the server icon beside **Host match** and select **Host and play** to run the simulation in a separate worker on your own device. Keep your game open. Closing the host tab closes the room. This option needs no extra computer or hosting account.
+- **Server only** runs an independent room on a device of your choice. The first person to join manages the room. Management passes to another player if they leave. This mode is optional.
+- On a standalone Node deployment all players, including the room creator, connect as clients. Open the same deployment URL for everyone in a room. A room code from one service does not work on a different service.
 
 ## Team matches with friends
 
@@ -71,6 +94,7 @@ Open the game in landscape for the widest view. Portrait works too. Touch contro
 | Jump | Tap the jumping player. |
 | Weapons and reload | Tap a weapon at the bottom. Tap it again or use the reload button to reload. |
 | Scoreboard | Hold the bar chart button. |
+| Inspect | Tap the eye. |
 | Pause or edit | Tap the pause icon. Online rounds continue while the menu is open. |
 
 ## Customize the HUD
@@ -94,6 +118,7 @@ Open **Controls** from the main menu or press **Esc** during a match and choose 
 | Crouch | Hold C |
 | Slide | Press C while sprinting on the ground |
 | Scoreboard | Hold Tab |
+| Inspect weapon | F |
 | Release mouse | Esc |
 
 Tap crouch to slide in your current direction. Hold it to stay low after sliding, or jump to leave the slide early. Esc always releases the mouse and pauses a bot match. Online rounds continue while your mouse is released.
@@ -107,3 +132,9 @@ Serve the repository root with a static HTTP server. With Python 3 installed, ru
 The game runs from `index.html` without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs, so internet access is required. Canvas textures, geometry and Web Audio effects are generated at runtime. The maps use the same boxes for rendering, collision, hitscan shots and bot visibility.
 
 PeerJS handles WebRTC connections. The host validates shots, updates health and advances rounds. The guest predicts movement locally and reconciles with host snapshots. GitHub Pages serves the static game from the root of `main`.
+
+## Optional dedicated Node server
+
+Run **npm ci** and **npm start** using Node 22 or 24. By default, the server listens on [localhost:8080](http://localhost:8080/). Set HOST, PORT and REGION to configure the listener and region label for your own deployment. Use HTTPS for remote play. The game and WebSocket connection share one origin. Games are held in memory and end if the process restarts.
+
+[Deploy the Free service to Render](https://render.com/deploy?repo=https://github.com/sahilvuppala/breachline) using the included render.yaml. It requests a single Free Node instance in Singapore, with no databases or paid add-ons. Verify the workspace is Hobby and has no payment method for a hard no-spend limit. [Free service limits](https://render.com/docs/free) and [bandwidth allowances](https://render.com/docs/outbound-bandwidth) apply. The server sleeps after inactivity, so allow extra time for the first visit. This service is independent of the [GitHub Pages game](https://sahilvuppala.github.io/breachline/).

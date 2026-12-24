@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Breachline — Arena Duel</title>
-<meta name="description" content="Play Free for All or 1v1, 2v2, 3v3 and 4v4 online or practice against a bot across four maps including Frostline and Neon Row. Play on a phone, tablet or computer with a custom HUD.">
+<meta name="description" content="Play Team Deathmatch, Free for All or 1v1, 2v2, 3v3 and 4v4 online or practice against a bot across four maps including Frostline and Neon Row. Play on a phone, tablet or computer with a custom HUD.">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -10 58 58'%3E%3Crect x='-4' y='-10' width='58' height='58' rx='9' fill='%2310151b'/%3E%3Cpath fill='%23c0ff32' d='M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z'/%3E%3C/svg%3E">
 <style>
@@ -550,6 +550,92 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
  #ready.raceRoom #teamOptions{justify-content:flex-start}
  .touch #killFeed>div:nth-last-child(n+3){display:none}
 }
+#sizes button:is(#ffaBtn,#tdmBtn){flex:1.55;font-size:12px;line-height:1.08;padding:1px 3px;white-space:normal}
+#sizes button#tdmBtn{font-size:13px}
+#sizes button:not(:is(#ffaBtn,#tdmBtn)){flex:1}
+#sizes button{min-width:0}
+#hostRow{display:flex;gap:7px}
+#connect.invited #hostRow{display:none}
+#serverOption{flex:none;width:45px;padding:0}
+#locker{width:min(590px,96vw);padding:22px 26px;scrollbar-color:#63707b #13191e}
+#locker header,#locker footer,#ballot header,#serverScreen header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#locker h2,#serverScreen h2{margin:0;font-size:36px}
+.closeKit{width:36px;height:36px;padding:0;font-size:20px}
+#locker .row{gap:6px;margin:14px 0}
+#locker .row button,#swatches button{font-size:13px;height:40px;padding:0 5px}
+#locker button.on,#candidates button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:#222e33}
+#locker #wepChoice button{height:34px;font-size:12px}
+#showcase,#sightPreview{position:relative;border:1px solid #ffffff20;border-radius:4px;background:radial-gradient(ellipse,#44546688,#101720dd),repeating-linear-gradient(125deg,#ffffff08 0 1px,transparent 1px 12px)}
+#showcase{height:clamp(136px,25vh,218px)}
+#showcase>div{pointer-events:none;position:absolute;bottom:10px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;color:#d0d7e0;font-size:13px}
+#showcase b,#ballot header,#serverScreen .tag{font:700 13px var(--mono);letter-spacing:.06em;color:var(--lime);text-transform:uppercase}
+#turntable{cursor:grab;touch-action:none}
+#turntable:active{cursor:grabbing}
+#swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#swatches button{gap:7px;font-size:12px}
+#swatches i{height:20px;width:28px;border-radius:3px;transform:skew(-12deg)}
+#locker footer button{height:44px;font-size:14px}
+#sightPreview{height:104px;background:linear-gradient(90deg,#0004,transparent),var(--scene) center 60% /cover}
+.tuning{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:center}
+#locker label{margin:5px 0;font-size:14px}
+#locker input{margin:5px 0;touch-action:pan-y}
+#locker input[type=color]{width:44px;height:30px;border:0;background:transparent;padding:0}
+#locker footer{margin-top:14px}
+#ballot{margin-bottom:14px}
+#ballot header{padding:8px 0;color:#fff}
+#ballot small{font:13px Arial;color:#becad7;letter-spacing:0;text-transform:none}
+#candidates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#candidates button{padding:0 0 6px;display:grid;grid-template-columns:1fr auto;gap:6px 0;height:auto;font:700 13px 'Segoe UI',Arial;text-transform:none;letter-spacing:0;overflow:hidden}
+#candidates button:before{content:'';height:49px;background:var(--shot) center/cover;grid-column:1/-1}
+#candidates b{margin-right:7px;color:var(--lime)}
+#streak{position:absolute;top:25%;left:50%;width:max-content;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#08111de8 19% 81%,transparent);padding:7px 42px;text-align:center;text-shadow:0 2px 4px #000;z-index:2}
+#streak b{display:block;font:italic 900 clamp(17px,3.5vh,31px)/1 var(--display);text-transform:uppercase;color:var(--lime)}
+#streak span{font:700 12px var(--mono);letter-spacing:.055em;text-transform:uppercase}
+#touchDeck #inspectBtn{border-radius:12px}
+#touchDeck.learning #inspectBtn:after{content:'Inspect'}
+#serverScreen{width:min(465px,96vw)}
+#serverScreen p{line-height:1.45;color:#d4dee9}
+#serverScreen output{font:700 36px var(--mono);letter-spacing:.12em}
+#serverScreen .serverReadout{padding:14px 18px;border:1px solid #ffffff26;background:#080f17}
+#serverScreen #serviceState{margin:8px 0 0;font:600 13px var(--mono)}
+#serverScreen select{width:100%;font-size:16px;padding:8px}
+@media(max-width:940px){
+ nav button[data-open=locker]{width:41px;padding:0}
+ nav [data-open=locker] span{display:none}
+}
+@media(max-width:550px),(max-height:550px){
+ #sizes button,#sizes button:is(#ffaBtn,#tdmBtn){font-size:11px}
+ #locker{padding:13px}
+ #locker .row button,#swatches button{font-size:11px;letter-spacing:0}
+ #swatches button{gap:4px}
+ #swatches i{width:18px}
+ .tuning{column-gap:14px}
+ #locker label{font-size:13px}
+ #locker h2,#serverScreen h2,#ready h2{font-size:26px}
+ #candidates{grid-template-columns:1fr 1fr}
+ #candidates button{grid-template-columns:54px auto 24px;padding:0}
+ #candidates button:before{grid-column:auto;height:40px}
+ #finish{padding:14px}
+ #finish h2{margin:5px 0}
+ #ballot header{font-size:12px;letter-spacing:0}
+ .touch nav [data-edit] span{display:none}
+ .touch nav [data-edit]{width:40px;padding:0}
+}
+@media(max-width:375px){
+ nav .brand svg{display:none}
+ nav button,#menu nav [data-open=locker],#menu nav [data-open=settings],#menu nav [data-edit],nav .square{width:34px;padding:0}
+ #swatches button{flex-direction:column;gap:2px;height:46px}
+ #swatches i{height:12px;width:45px}
+ #candidates button{grid-template-columns:32px auto 15px;font-size:11px}
+ #sizes{gap:3px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #streak{top:26%}
+ #locker .row{margin:8px 0}
+ #showcase{height:135px}
+ #turntable{width:100%}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -560,6 +646,7 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 <nav>
 <div class="brand"><svg viewBox="0 0 50 36"><path d="M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z" fill-rule="evenodd"/></svg>BREACHLINE</div>
 <button class="square" id="sound" aria-label="Mute audio"></button>
+<button data-open="locker" aria-label="Armory" title="Armory · Weapon skins and crosshair"><i data-i="scope"></i><span>Armory</span></button>
 <button data-edit aria-label="Edit HUD"><i data-i="hud"></i><span>HUD</span></button>
 <button data-open="controls" aria-label="Controls"><i data-i="keys"></i><span>Controls</span></button>
 <button data-open="settings" aria-label="Settings"><i data-i="gear"></i><span>Settings</span></button>
@@ -576,9 +663,9 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 </section>
 <section id="online" hidden>
 <div id="connect">
-<div id="hostSizes"><div class="label">Match type</div><div class="row" id="sizes" aria-label="Match type"><button>1v1</button><button>2v2</button><button>3v3</button><button>4v4</button><button title="Free for all · First to 20" aria-label="Free for all" id="ffaBtn">Free for all</button></div></div>
+<div id="hostSizes"><div class="label">Match type</div><div class="row" id="sizes" aria-label="Match type"><button>1v1</button><button>2v2</button><button>3v3</button><button>4v4</button><button title="Free for all · First to 20" aria-label="Free for all" id="ffaBtn">Free for all</button><button id="tdmBtn" title="Team Deathmatch · First to 40" aria-label="Team Deathmatch">Team DM</button></div></div>
 <input id="nick" maxlength="14" placeholder="Player name (optional)" aria-label="Player name" spellcheck="false" autocomplete="off">
-<button class="primary" id="host"><i data-i="plus"></i>Host match</button>
+<div id="hostRow"><button class="primary" id="host"><i data-i="plus"></i>Host match</button><button id="serverOption" aria-label="Run dedicated server" title="Run dedicated server on this device"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.1M6 17.5h.1M12 6.5h6M12 17.5h6"/></svg></button></div>
 <div class="or">OR</div>
 <div class="label" id="inviteLabel">Team invitation</div>
 <div class="row"><input id="code" maxlength="5" placeholder="Room code" spellcheck="false" autocomplete="off" aria-label="5 character room code"><button id="join">Join</button></div>
@@ -601,10 +688,11 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 </section>
 </div>
 <div id="hud" class="screen" hidden>
-<div id="board"><div class="side"><span class="tag">You</span><b id="our" class="score">0</b></div><div class="clock"><span class="minor" id="round"></span><b id="time"></b></div><div class="side"><span class="tag" id="enemy">BOT</span><b id="their" class="score">0</b></div><div id="teamReadout" hidden><b id="oursAlive"></b> alive / <i id="otherAlive"></i></div></div>
+<div id="board"><div class="side"><span class="tag" id="sideLabel">You</span><b id="our" class="score">0</b></div><div class="clock"><span class="minor" id="round"></span><b id="time"></b></div><div class="side"><span class="tag" id="enemy">BOT</span><b id="their" class="score">0</b></div><div id="teamReadout" hidden><b id="oursAlive"></b> alive / <i id="otherAlive"></i></div></div>
 <div id="watch" hidden></div>
 <div id="ping" hidden></div>
 <div id="killFeed" aria-live="polite"></div>
+<aside id="streak" role="status" hidden><b></b><span></span></aside>
 <div id="guard" hidden>Spawn protection</div>
 <div id="revive" hidden><span id="killedBy"></span><b id="respawnTime"></b></div>
 <section id="scorePanel" hidden aria-label="Scoreboard"><div id="statTitle"></div><div id="statRows"></div></section>
@@ -620,6 +708,7 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
  <button id="duck" aria-label="Crouch or slide"><i data-i="duck"></i></button>
  <button id="refill" aria-label="Reload"><i data-i="reload"></i></button>
  <div id="slots" aria-label="Choose weapon"></div>
+ <button id="inspectBtn" aria-label="Inspect weapon"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
  <button id="scoresBtn" aria-label="Hold for scoreboard"><svg viewBox="0 0 24 24"><path d="M4 19V9h4v10zm6 0V4h4v15zm6 0v-7h4v7z"/></svg></button>
  <button id="menuBtn" aria-label="Pause and edit HUD"><i data-i="pause"></i></button>
 </div>
@@ -643,7 +732,50 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 </div>
 <div id="hudNotice" role="status" hidden>Storage unavailable. Layout saved for this session.</div>
 <div id="modal" class="screen veil" hidden>
-<div id="pause" class="panel" hidden><div class="eyebrow">Breachline</div><h2 id="pauseTitle">Paused</h2><p id="pauseText"></p><button class="primary" id="resume">Click to resume<i data-i="go"></i></button><button data-edit>Edit HUD</button><button data-open="settings">Settings</button><button data-open="controls">Controls</button><button data-leave>Return to menu</button></div>
+<div class="panel" id="serverScreen" hidden>
+<header><div class="eyebrow">Online</div><button class="closeKit" id="exitServer" aria-label="Close server options">✕</button></header>
+<h2>Server options</h2>
+<p id="serverMode"></p>
+<div id="startHere">
+<p>Host and play on this device. A background worker runs the match while you play. Keep this tab open.</p>
+<p>Choose server only to run a room without joining as a player.</p>
+</div>
+<div class="serverReadout" hidden id="serverInfo">
+<div class="tag">Room code</div><output id="serviceCode"></output>
+<div id="serviceState" role="status"></div>
+</div>
+<button id="playServer" class="primary">Host and play</button>
+<button id="goServer">Server only</button>
+<button id="serverShare" hidden>Copy invite link</button>
+<button id="stopServer" hidden>Stop server</button>
+<p id="serverHint" role="status"></p>
+</div>
+<div id="pause" class="panel" hidden><div class="eyebrow">Breachline</div><h2 id="pauseTitle">Paused</h2><p id="pauseText"></p><button class="primary" id="resume">Click to resume<i data-i="go"></i></button><button data-open="locker">Armory</button><button data-edit>Edit HUD</button><button data-open="settings">Settings</button><button data-open="controls">Controls</button><button data-leave>Return to menu</button></div>
+<div id="locker" class="panel" role="dialog" aria-labelledby="lockerHead" hidden>
+<header><h2 id="lockerHead">Armory</h2><button data-close class="closeKit" aria-label="Close armory">✕</button></header>
+<div class="row" id="pages"><button>Weapon skins</button><button>Crosshair</button></div>
+<section id="finishKit">
+<div class="row" id="wepChoice"><button>Rifle</button><button>Shotgun</button><button>Sniper</button></div>
+<div id="showcase"><canvas id="turntable" aria-label="Drag to rotate the 3D weapon"></canvas>
+<div><b id="skinName"></b><span>Drag to rotate</span></div></div>
+<div id="swatches"></div>
+</section>
+<section id="reticleKit" hidden>
+<div id="sightPreview"><canvas id="sample" width="320" height="104"></canvas></div>
+<div class="row" id="shapes"><button>Cross</button><button>Dot</button><button>Ring</button><button>T</button></div>
+<div class="tuning">
+<label>Colour<input type="color" id="ink"></label>
+<label>Outline<input type="checkbox" id="outline"></label>
+<label>Centre dot<input type="checkbox" id="dot"></label>
+<label>Dynamic spread<input type="checkbox" id="bloom"></label>
+<div><label for="length">Size<output></output></label><input type="range" min="2" max="20" id="length"></div>
+<div><label for="stroke">Thickness<output></output></label><input type="range" min="1" max="6" id="stroke"></div>
+<div><label for="gap">Gap<output></output></label><input type="range" min="0" max="14" id="gap"></div>
+<div><label for="alpha">Opacity<output></output></label><input type="range" min="20" max="100" step="5" id="alpha"></div>
+</div></section>
+<footer><button id="kitReset">Reset</button><button data-close class="primary">Done</button></footer>
+</div>
+
 <div id="settings" class="panel" hidden><div class="eyebrow">Preferences</div><h2>Settings</h2>
 <div id="themeGroup"><div class="tag">Accent colour <b id="themeName"></b></div>
 <div id="palette" role="group" aria-label="Lobby theme"><button title="Custom" aria-label="Custom colour" id="swatch">+</button></div><input id="customAccent" aria-label="Custom accent" type="color" tabindex="-1"></div>
@@ -654,7 +786,7 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 <label for="sensitivity">Mouse sensitivity<output id="sensNum"></output></label><input id="sensitivity" type="range" min=".2" max="3" step=".05">
 </div>
 <label for="fov">Field of view<output id="fovNum"></output></label><input id="fov" type="range" min="70" max="110">
-<label>Mute audio<input id="mute" type="checkbox"></label><button class="primary" data-close>Done</button></div>
+<button id="openSight"><i data-i="scope"></i>Crosshair</button><label>Mute audio<input id="mute" type="checkbox"></label><button class="primary" data-close>Done</button></div>
 <div id="controls" class="panel" role="dialog" aria-modal="true" aria-labelledby="controlsTitle" hidden>
 <header><h2 id="controlsTitle">Controls</h2><div class="tag">Keyboard &amp; mouse</div></header>
 <p id="bindHint" role="status"></p>
@@ -683,7 +815,7 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
  <footer><button data-leave>Leave room</button><button id="enter" class="primary">Ready up</button></footer>
 </div>
 <div id="finish" class="panel" hidden><div class="eyebrow">Match result</div><h2 id="result"></h2><div id="finalScore"></div>
-<div id="finalStats"></div><button id="again" class="primary">Rematch</button><button data-leave>Return to menu</button></div>
+<div id="finalStats"></div><section id="ballot" hidden><header>Vote for the next map <small id="voted"></small></header><div id="candidates"></div></section><button id="again" class="primary">Rematch</button><button data-leave>Return to menu</button></div>
 </div>
 <div id="loading" class="screen" role="status">LOADING ARENA…</div>
 <script type="module">
@@ -773,6 +905,7 @@ function sfx(name,vol=1,pan=0){
  case 'slide':tone(123,51,.16,.29);hiss(3600,630,.65,.77,0);hiss(1700,240,.55,.48,.12);hiss(960,180,.37,.3,.28);break;
  case 'count':tone(660,650,.17,.27);break;
  case 'fight':tone(1150,1280,.31,.28);break;
+ case 'streak':case 'spree':{const notes=name==='spree'?[392,587,784,988,1175]:[494,659,988];tone(140,52,.29,.36);notes.forEach((f,i)=>{tone(f,f*1.006,.34,.37,.07*i,'triangle');tone(f*2,f*2,.24,.11,.07*i)});break}
  case 'win':case 'loss':(name==='win'?[440,554,659,880]:[392,330,262,196]).forEach((f,i)=>tone(f,f,.55,.35,.115*i,'triangle'));break;
  default:click(0)
  }
@@ -843,6 +976,7 @@ function resize(){
 }
 resize();addEventListener('resize',resize);
 const names=["Killhouse","Courtyard","Frostline","Neon Row"];
+
 const sizes=[[13,15,12.85],[17,23,18.8],[24,31,26.8],[16,19,16.25]];
 // Both new arenas have rotational symmetry. The only non-colliding art is
 // outside the enclosure or suspended above the highest playable surface.
@@ -1733,6 +1867,49 @@ function think(p,q,dt,a=bot,level=difficulty){
  return u;
 }
 
+// Colours are baked into merged weapon vertices. Cache by finish, never by player.
+const paints=[
+ ['Standard','#677681','#394550','#c0ff32','#222b30'],
+ ['Afterburn','#f45124','#461f24','#ffdb76','#241d28'],
+ ['Glacier','#d4f4ff','#325479','#27eeff','#162e4e'],
+ ['Orchid','#9d62ee','#3b205d','#ff92d0','#251f3a'],
+ ['Monarch','#f5b944','#473324','#fff2a6','#1e2025'],
+ ['Tide','#12cbab','#18434b','#ff7354','#0c2534']
+];
+const defaults={shape:0,ink:'#ffffff',length:8,gap:5,stroke:2,alpha:100,dot:true,bloom:true,outline:true};
+const kit={skins:[0,0,0],...defaults};
+let inspectTime=0,kitTab=0,currentGun=0;
+function cleanSkins(v){
+ return [0,1,2].map(i=>Number.isInteger(v?.[i])&&v[i]>=0&&v[i]<6?v[i]:0);
+}
+try{
+ const s=JSON.parse(localStorage.getItem('breachline.armory.v1'));
+ if(s){
+  kit.skins=cleanSkins(s.skins);
+  if(/^#[0-9a-f]{6}$/i.test(s.ink))kit.ink=s.ink;
+  for(const k of ['dot','bloom','outline'])if(typeof s[k]==='boolean')kit[k]=s[k];
+  if(Number.isInteger(s.shape))kit.shape=clamp(s.shape,0,3);
+  for(const k of ['length','gap','stroke','alpha'])if(Number.isInteger(s[k]))kit[k]=clamp(s[k],+$(k).min,+$(k).max);
+ }
+}catch{}
+function reticle(c,spread,ads=false){
+ const {stroke:t,ink,shape,alpha,outline}=kit,len=kit.length,g=kit.gap+(kit.bloom?spread:0);
+ c.save();c.globalAlpha=alpha/100;
+ c.beginPath();
+ if(!ads&&shape===2)c.arc(0,0,len+g,0,Math.PI*2);
+ else if(!ads&&shape!==1){
+  for(let i=0;i<4;i++){if(shape!==3||i!==2){c.moveTo(0,g);c.lineTo(0,g+len)}c.rotate(Math.PI/2)}
+ }
+ if(outline){c.strokeStyle='#05080ccc';c.lineWidth=t+2;c.stroke()}
+ c.strokeStyle=ink;c.lineWidth=t;c.stroke();
+ if(ads||kit.dot||shape===1){
+  c.beginPath();c.arc(0,0,!ads&&shape===1?len*.35+t*.35:t*.65+.4,0,Math.PI*2);
+  if(outline){c.strokeStyle='#05080ccc';c.lineWidth=2;c.stroke()}
+  c.fillStyle=ads&&ink==='#ffffff'?'#ff403c':ink;c.fill();
+ }
+ c.restore();
+}
+
 // Rigid parts share geometry and materials across soldiers and weapon passes.
 const paintCache=new Map();
 function paint(color){
@@ -1783,8 +1960,9 @@ function assemble(root,key){
   root.remove(...parts);root.add(new T.Mesh(merged,basic?brightParts:litParts));
  }
 }
-function firearm(k,view){
- const root=new T.Group(),sn=k===2,sg=k===1,len=[.66,.75,.94][k],color=sn?'#a9b3af':sg?'#b25125':'#748184';
+function firearm(k,view,skin=0,show=false){
+ const root=new T.Group(),sn=k===2,sg=k===1,len=[.66,.75,.94][k],color=skin?paints[skin][1]:sn?'#a9b3af':sg?'#b25125':'#748184';
+ const [,base,body,mark,handle]=paints[skin];const gunmetal=skin?body:'#394550',grip=skin?handle:'#222b30',accent=skin?mark:'#c0ff32',edge=skin?base:'#637682';
  const box=(x,y,z,w,h,d,col)=>part(root,x,y,z,w,h,d,col);
  box(0,0,0,.112,.135,.39,gunmetal);box(0,.048,.02,.119,.064,.34,color);
  box(0,-.014,.193,.108,.124,.042,black);box(0,.01,.287,.093,.092,.17,grip);
@@ -1830,14 +2008,15 @@ function firearm(k,view){
  }
  for(const s of [-1,1]){
   box(s*.06,.034,-.001,.009,.015,.185,black);
-  box(s*.065,.034,.043,.006,.015,.048,view?accent:'#ff4757');
+  box(s*.065,.034,.043,.006,.015,.048,view||skin?accent:'#ff4757');
   box(s*.056,-.018,-.287,.011,.05,.23,grip);
  }
+ if(skin){for(const side of [-1,1]){for(let j=0;j<4;j++)box(side*.061,.042,-.066+j*.032,.005,.083,.012,j===0?mark:body).rotation.x=-.56;box(side*.064,-.018,-.287,.005,.017,.206,mark);for(let j=0;j<3;j++)box(.042*side,-.154,-.135+.033*j,.006,.09,.014,j===1?mark:base).rotation.x=.13}for(let j=0;j<3;j++)barrel(root,0,.026,-len+.035*j,sn?.051:.039,.014,j?base:mark);}
  let pump=null;
- if(view){
+ if(view||show){
   if(sg){
    pump=group(root,0,-.022,-.389);
-   part(pump,0,0,0,.144,.107,.25,'#904722');
+   part(pump,0,0,0,.144,.107,.25,skin?base:'#904722');
    for(let i=0;i<9;i++)part(pump,0,0,.106-i*.026,.15,.116,.012,grip);
   }
   if(!sg)for(let i=0;i<14;i++)box(0,.094,-.097-i*.022,.094,.013,.012,gunmetal);
@@ -1850,7 +2029,7 @@ function firearm(k,view){
   for(const z of [-.16,-.016,.154])box(-.057,.001,z,.009,.016,.016,edge);
   box(-.061,-.016,-.112,.011,.024,.082,black);
   const glove='#30383a',fabric='#505a55';
-  for(const s of [-1,1]){
+  if(view)for(const s of [-1,1]){
    const hand=s===1?vec(.017,-.138,.074):vec(-.034,-.085,-.324);
    const wrist=hand.clone().add(vec(s*.072,-.055,.108)),elbow=wrist.clone().add(vec(s*.22,-.17,.34));
    link(root,wrist,elbow,.148,.137,fabric);
@@ -1866,13 +2045,107 @@ function firearm(k,view){
  const flash=group(tip);
  for(let i=0;i<5;i++){const petal=part(flash,0,0,-.065,.022,.028,.24,i?'!#ffbd43':'!#ffffee');petal.rotation.set(Math.sin(i*2.5)*.57,Math.cos(i*2.5)*.57,i)}
  flash.visible=false;
- assemble(root,(view?'view':'remote')+k);
- return {root,flash,tip,pump};
+ assemble(root,(view?'view':show?'show':'remote')+k+'-'+skin);
+ return {skin,root,flash,tip,pump};
 }
-const handguns=guns.map((_,i)=>firearm(i,true)),view=group(weaponsScene),fireLight=new T.PointLight(0xffac52,0,2);
+const handguns=guns.map((_,i)=>firearm(i,true,kit.skins[i])),view=group(weaponsScene),fireLight=new T.PointLight(0xffac52,0,2);
 for(const g of handguns)view.add(g.root);
 const softbox=new T.DirectionalLight(0xffecd0,2.65);softbox.position.set(-3,5,1);
 weaponsScene.add(softbox,new T.HemisphereLight(0xffffff,0xb3c1de,1.65),fireLight);
+const modelsBySkin=new Map();
+function model(kind,index,skin){
+ const key=kind+'-'+index+'-'+skin;
+ if(!modelsBySkin.has(key))modelsBySkin.set(key,firearm(index,kind==='view',skin,kind==='show'));
+ return modelsBySkin.get(key);
+}
+function equip(index){
+ const g=model('view',index,kit.skins[index]),old=handguns[index];
+ if(old!==g){view.remove(old.root);handguns[index]=g;view.add(g.root)}
+}
+function remotePaint(a,i){
+ const skins=cleanSkins(game?.skins?.[i]);
+ for(let k=0;k<3;k++){
+  const next=skins[k],prev=a.models[k];
+  if(next===prev.skin)continue;
+  const parent=prev.root.parent,g=firearm(k,false,next);
+  g.root.position.copy(prev.root.position);g.root.scale.copy(prev.root.scale);
+  parent.remove(prev.root);parent.add(g.root);a.models[k]=g;
+ }
+}
+let studio=null,turn=0,pitch=0,dragSpin=null;
+function turntable(){
+ if(panel!=='locker'||kitTab)return;
+ const canvas=$('turntable');
+ if(!studio){
+  const camera=new T.PerspectiveCamera(26,1,.01,10),scene=new T.Scene(),stage=group(scene);
+  const light=new T.DirectionalLight(0xffefda,3);light.position.set(2,4,5);
+  const rim=new T.DirectionalLight(0x88cbff,4);rim.position.set(-1,1,-3);
+  scene.add(light,rim,new T.HemisphereLight(0xffffff,0xabbacb,1.95));
+  studio={camera,scene,stage,renderer:new T.WebGLRenderer({canvas,alpha:true,antialias:true})};
+ }
+ const {renderer:r,scene,camera,stage}=studio;
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ r.setPixelRatio(Math.min(2,devicePixelRatio));r.setSize(w,h,false);
+ const g=model('show',currentGun,kit.skins[currentGun]);
+ if(stage.children[0]!==g.root){stage.clear();stage.add(g.root)}
+ const length=[1.08,1.16,1.36][currentGun];
+ g.root.position.set(0,.012,length/2-.37);stage.rotation.set(.15+pitch,1.29+turn,-.11,'YXZ');
+ camera.aspect=w/h;camera.position.z=Math.max(1.3,length*2.66/camera.aspect);camera.updateProjectionMatrix();
+ r.render(scene,camera);
+}
+$('turntable').onpointerdown=e=>{
+ dragSpin=[e.clientX,e.clientY,turn,pitch];e.target.setPointerCapture(e.pointerId)
+};
+$('turntable').onpointermove=e=>{
+ if(!dragSpin||!e.target.hasPointerCapture(e.pointerId))return;
+ turn=dragSpin[2]+(e.clientX-dragSpin[0])*.014;pitch=clamp(dragSpin[3]+(e.clientY-dragSpin[1])*.012,-1.5,1.5);turntable();
+};
+$('turntable').onlostpointercapture=()=>dragSpin=null;
+function displayKit(){
+ select('pages',kitTab);select('wepChoice',currentGun);select('shapes',kit.shape);select('swatches',kit.skins[currentGun]);
+ $('reticleKit').hidden=!kitTab;$('finishKit').hidden=!!kitTab;
+ setText('skinName',paints[kit.skins[currentGun]][0]);
+ if(!kitTab){turntable();return}
+ for(const e of all('.tuning input')){
+  const k=e.id;
+  if(e.type==='checkbox')e.checked=kit[k];else e.value=kit[k];
+  if(e.type==='range')e.previousElementSibling.lastElementChild.textContent=kit[k]+(k==='alpha'?'%':'');
+  e.disabled=kit.shape===1&&['gap','dot','bloom'].includes(k);
+ }
+ const sample=$('sample'),c=sample.getContext('2d');
+ sample.width=sample.clientWidth*2;sample.height=sample.clientHeight*2;
+ c.setTransform(2,0,0,2,sample.width/2,sample.height/2);reticle(c,0);
+}
+function saveKit(weapon=false){
+ try{localStorage.setItem('breachline.armory.v1',JSON.stringify(kit))}catch{}
+ if(weapon){
+  equip(currentGun);
+  if(online()&&game){
+   if(hosting)updateSkins(0,kit.skins);
+   else send({type:'paint',skins:kit.skins});
+  }
+ }
+ displayKit();
+}
+for(const [i,[name,base,metal,mark]] of paints.entries()){
+ const b=document.createElement('button'),s=document.createElement('i');
+ s.style.background='linear-gradient(116deg,'+metal+' 28%,'+mark+' 28% 36%,'+base+' 36% 71%,'+metal+' 71% 76%,'+base+' 76%)';
+ b.append(s,document.createTextNode(name));b.onclick=()=>{kit.skins[currentGun]=i;saveKit(true)};$('swatches').append(b);
+}
+for(const [key,fn] of [['pages',i=>{kitTab=i;displayKit()}],['wepChoice',i=>{currentGun=i;turn=pitch=0;displayKit()}],['shapes',i=>{kit.shape=i;saveKit()}]]){
+ [...$(key).children].forEach((b,i)=>b.onclick=()=>fn(i));
+}
+for(const el of all('.tuning input'))el.oninput=()=>{
+ kit[el.id]=el.type==='range'?Number(el.value):el.type==='checkbox'?el.checked:el.value;saveKit();
+};
+$('kitReset').onclick=()=>{if(kitTab)Object.assign(kit,defaults);else kit.skins[currentGun]=0;saveKit(!kitTab)};
+addEventListener('resize',()=>{if(panel==='locker')displayKit()});
+function inspect(){
+ const p=me();if(!p||p.hp<=0||p.ads>.1||p.load||p.draw||p.sprinting||p.slide)return;
+ inspectTime=inspectTime?0:2.6;
+ if(inspectTime)sfx('click',.45);
+}
+
 const shieldMesh=new T.SphereGeometry(1,14,9),shieldPaint=new T.MeshBasicMaterial({color:0x60ddff,transparent:true,opacity:.22,depthWrite:false});
 function soldier(ally=false){
  const root=new T.Group(),torso=group(root),helmet=group(torso,0,.68,0),arms=group(torso,0,.4,0);
@@ -1922,7 +2195,7 @@ function drawSoldier(dt,q,actor,viewer){
  p.yaw=lerpAngle(p.yaw,q.yaw,f);
  const {root,torso,arms,helmet,legs,models,blob}=actor;
  root.visible=q.hp>0&&q!==viewer;
- actor.shield.visible=protectedPlayer(q.team);
+ actor.shield.visible=protectedPlayer(players.indexOf(q));
  if(actor.shield.visible){const r=.99-.25*p.c;actor.shield.position.y=r;actor.shield.scale.set(.62,r,.62)}root.position.set(p.x,p.y,p.z);root.rotation.y=p.yaw;
  torso.position.y=.97-.55*p.c;arms.rotation.x=p.pitch;helmet.rotation.x=p.pitch*.65;
  blob.visible=q.ground;blob.position.y=.012;
@@ -1945,6 +2218,15 @@ function drawGun(p,dt){
  view.rotation.set(kick*.115-.52*dip-.38*p.draw,.043*h+.61*dip,-.048*h-.14*p.c*h-.63*dip+dx-.17*cycle);
  view.rotation.z-=h*(.09*p.runBlend+.19*p.slideBlend);
  view.position.y-=h*(.025*p.runBlend+.018*p.slideBlend);
+ if(inspectTime>0){
+  if(p!==me()||p.load||p.sprinting||p.draw||p.slide||p.ads>.08||flash>0){inspectTime=0}
+  else{
+   inspectTime=Math.max(0,inspectTime-dt);const t=2.6-inspectTime,u=Math.min(1,t/.43,inspectTime/.42),blend=u*u*(3-2*u);
+   view.position.lerp(vec(.17,-.065,-.79),blend);
+   view.rotation.x=mix(view.rotation.x,.07,blend);view.rotation.y=mix(view.rotation.y,1.08+.24*Math.sin(2.75*t),blend);
+   view.rotation.z=mix(view.rotation.z,-.23+.14*Math.cos(3*t),blend);
+  }
+ }
  for(let i=0;i<3;i++)handguns[i].root.visible=i===k;
  g.flash.visible=flash>0;g.flash.rotation.z=rand()*6;
  fireLight.intensity=flash>0?2.4:0;fireLight.position.set(.17*h,-.13,-.91);
@@ -1997,7 +2279,7 @@ function fireFeedback(p){
 function showShot(ev){
  const own=ev.i===local,p=players[ev.i];
  if(!own)fireFeedback(p);
- if(Array.isArray(ev.out))for(const entry of ev.out.slice(0,7))if(Array.isArray(entry)&&Number.isInteger(entry[0])&&players[entry[0]])reportKill(ev.i,entry[0],ev.w,entry[1]);
+ if(Array.isArray(ev.out))for(const entry of ev.out.slice(0,7))if(Array.isArray(entry)&&Number.isInteger(entry[0])&&players[entry[0]])reportKill(ev.i,entry[0],ev.w,entry[1],entry[2]);
  const o=vec(...ev.origin);
  const tip=(own?handguns:actors[ev.i].models)[ev.w].tip.getWorldPosition(vec());
  const start=own?tip.applyQuaternion(camera.quaternion).add(camera.position):tip;
@@ -2051,11 +2333,12 @@ function trace(i,target,ray){
  }
  let killed=false;
  for(const [key,amount] of Object.entries(ev.hits)){
+  if(game.tdm&&game.s[p.team]>=TEAM_GOAL||game.ffa&&game.stats[i][0]>=GOAL)break;
   const victim=players[key];victim.hp=Math.max(0,victim.hp-amount);
   const j=Number(key);
   damageCredit[j].add(i);
   if(!victim.hp){
-   killed=true;elimination(i,j,w,heads.has(j));ev.out.push([j,heads.has(j)]);
+   killed=true;elimination(i,j,w,heads.has(j));ev.out.push([j,heads.has(j),game.streaks[i]]);
   }
   const ai=online()?minds[key]:i===0?bot:null;
   if(ai&&!victim.slide&&!ai.dodge&&rand()<levels[online()?1:difficulty].dodge)ai.dodge=.33;
@@ -2063,7 +2346,8 @@ function trace(i,target,ray){
  ev.kill=killed;
  showShot(ev);if(role==='host')send(ev);
  if(deathmatch()){
-  if(game.stats[i][0]>=GOAL)finishRace(i);
+  if(game.tdm&&game.s[p.team]>=TEAM_GOAL)finishRace(p.team);
+  else if(game.ffa&&game.stats[i][0]>=GOAL)finishRace(i);
   else if(killed)snapshot();
   return;
  }
@@ -2113,7 +2397,7 @@ const groups=[
   ['jump','Jump','Space'],['scores','Scoreboard','Tab'],['pause','Release mouse','Escape']
  ]],
  ['Combat',[
-  ['fire','Fire','Mouse0'],['aim','Aim / scope','Mouse2'],['reload','Reload','KeyR'],
+  ['fire','Fire','Mouse0'],['aim','Aim / scope','Mouse2'],['reload','Reload','KeyR'],['inspect','Inspect weapon','KeyF'],
   ['rifle','Rifle','Digit1'],['shotgun','Shotgun','Digit2'],['sniper','Sniper','Digit3'],
   ['prev','Prev. weapon','WheelUp'],['next','Next weapon','WheelDown']
  ]]
@@ -2134,6 +2418,7 @@ try{
   const free=['Tab','KeyB','KeyV','KeyN','KeyP',...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',k=>'Key'+k),'Home','End','Insert','Delete','PageUp','PageDown'].find(k=>!taken.includes(k));
   saved.scores=[free,''];
  }
+ if(saved&&!saved.inspect){const used=Object.values(saved).flat();saved.inspect=[['KeyF','KeyI',...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',k=>'Key'+k),'Home','End','Insert','Delete','PageUp','PageDown','Numpad4'].find(k=>!used.includes(k)),'']}
  if(saved&&actions.every(([id])=>Array.isArray(saved[id])&&saved[id].length===2&&saved[id].every((code,i)=>{
   if(i===1&&code==='')return true;
   if(seen.has(code)||(id==='pause'&&!i?code!=='Escape':!canBind(id,code)))return false;
@@ -2204,6 +2489,7 @@ function pressInput(code,e){
  e.preventDefault();if(e.repeat||keys.has(code))return;
  const id=slot.id;
  if(id==='pause'){unlock();return}
+ if(id==='inspect'){inspect();return}
  if(!code.startsWith('Wheel'))keys.add(code);
  taps.add(id);
  if(weaponKeys.includes(id))selection=weaponKeys.indexOf(id);
@@ -2211,7 +2497,7 @@ function pressInput(code,e){
 }
 // HUD positions live in safe-area coordinates. Only adjustments are saved,
 // so untouched controls continue to adapt to aspect ratio and browser chrome.
-const hudNames={stick:'Move',shoot:'Fire',offFire:'Left fire',scopeBtn:'Aim',leap:'Jump',duck:'Crouch',refill:'Reload',slots:'Weapons',menuBtn:'Pause',scoresBtn:'Scoreboard',health:'Health',loadout:'Ammo',board:'Score',ping:'FPS / ping'};
+const hudNames={stick:'Move',shoot:'Fire',offFire:'Left fire',scopeBtn:'Aim',leap:'Jump',duck:'Crouch',refill:'Reload',slots:'Weapons',menuBtn:'Pause',scoresBtn:'Scoreboard',inspectBtn:'Inspect weapon',health:'Health',loadout:'Ammo',board:'Score',ping:'FPS / ping'};
 const counters=['health','loadout','board','ping'],rotatedEdits=new Map(),sessionLayouts=new Map();
 const touchIds=Object.keys(hudNames).filter(id=>!counters.includes(id));
 let layoutKey='',savedLayout={},draft=null,chosen='',drag=null,unit=55,positions={};
@@ -2265,6 +2551,7 @@ function layoutHUD(){
   put('board',w*.5,top);
   put('menuBtn',w-edge-.43*u,top,Math.max(40,u*.83));
   put('scoresBtn',vertical?edge+.43*u:edge+1.94*u,vertical?top:top+1.05*u,Math.max(37,u*.77));
+  put('inspectBtn',vertical?edge+1.43*u:edge+2.96*u,vertical?top:top+1.05*u,Math.max(34,u*.7));
   put('health',edge+1.05*u,top+(high?1.07*u:0));
   put('loadout',w-edge-(high?.94:1.97)*u,top+(high?1.07*u:0));
   put('ping',w*.5,top+.63*u+8+(game&&online()&&teamSize>1&&!deathmatch()?17:0));
@@ -2452,6 +2739,7 @@ function startTouch(e){
    moveStick(f,e);break;
   }
   case 'shoot':case 'offFire':taps.add('fire');break;
+  case 'inspectBtn':inspect();break;
   case 'scopeBtn':pad.ads=!pad.ads;item.setAttribute('aria-pressed',String(pad.ads));break;
   case 'duck':
    if(me().sprinting&&pad.run){f.sliding=true;pad.low=false;taps.add('crouch')}
@@ -2506,10 +2794,13 @@ const liveOn=team=>players.filter(p=>p.team===team&&p.hp>0);
 // Match totals have the same stable indices as the authoritative roster.
 // Damage credit belongs to the victim's current life, not the entire match.
 const GOAL=20,RESPAWN=3,PROTECT=1.6;
-const deathmatch=()=>!!game?.ffa;
+const deathmatch=()=>!!(game?.ffa||game?.tdm);
+const TEAM_GOAL=40;
 let damageCredit=[],scoreKey='',eliminationNote='';
 function newTotals(){
  game.stats=players.map(()=>[0,0,0]);
+ game.streaks=players.map(()=>0);
+ game.skins=players.map((p,i)=>cleanSkins(lineup[i]?.skins));
  game.frags=0;
  if(deathmatch()){
   game.revive=players.map(()=>0);
@@ -2523,6 +2814,8 @@ function seatName(i){return players[i]?.name||(i===0?'You':'Bot')}
 function elimination(i,j,w,head){
  const s=game.stats;
  s[i][0]++;s[j][1]++;game.frags++;
+ if(game.tdm)game.s[players[i].team]++;
+ game.streaks[i]++;game.streaks[j]=0;
  for(const helper of damageCredit[j]){
   if(helper!==i&&helper!==j)s[helper][2]++;
  }
@@ -2537,7 +2830,7 @@ function fragment(msg,cls){
  if(cls)e.className=cls;
  return e;
 }
-function reportKill(i,j,w,head){
+function reportKill(i,j,w,head,streak){
  const row=document.createElement('div'),feed=$('killFeed');
  const who=k=>fragment(seatName(k),k===local?'mine':online()&&players[k]?.team===me()?.team?'friendly':'foe');
  row.append(who(i),fragment(guns[w].name+(head?' • HS':''),'gunText'),who(j));
@@ -2546,9 +2839,10 @@ function reportKill(i,j,w,head){
  while(feed.childElementCount>4)feed.firstElementChild.remove();
  row.onanimationend=()=>row.remove();
  if(j===local&&deathmatch())eliminationNote='Eliminated by '+seatName(i);
+ if(Number.isInteger(streak))streakCall(i,streak);
 }
 function drawRanks(target){
- const grouped=online()&&!deathmatch(),stats=game.stats;
+ const grouped=online()&&!game.ffa,stats=game.stats;
  const ids=players.map((_,i)=>i);
  ids.sort((i,j)=>(grouped?Number(players[j].team===ourSide())-Number(players[i].team===ourSide()):0)||stats[j][0]-stats[i][0]||stats[i][1]-stats[j][1]||stats[j][2]-stats[i][2]||i-j);
  const frag=document.createDocumentFragment();
@@ -2573,7 +2867,7 @@ function matchWidgets(){
   const key=game.id+'-'+game.frags+'-'+players.map(p=>p.name).join('|');
   if(scoreKey!==key){
    scoreKey=key;
-   setText('statTitle',deathmatch()?'Free for all  /  First to 20':online()?'Team score  /  First to 5':'Duel  /  First to 5');
+   setText('statTitle',game.tdm?'Team Deathmatch  /  First to 40':deathmatch()?'Free for all  /  First to 20':online()?'Team score  /  First to 5':'Duel  /  First to 5');
    drawRanks($('statRows'));
   }
   board.hidden=false;
@@ -2613,13 +2907,13 @@ function soloSpawn(i,w=0){
   let near=50,seen=0;
   for(const p of others){
    const d=dist(n,p);near=Math.min(near,d);
-   if(sight(eyes(p),at))seen+=1+Math.max(0,1-d/16);
+   if((!game.tdm||p.team!==lineup[i].team)&&sight(eyes(p),at))seen+=1+Math.max(0,1-d/16);
   }
-  const score=near-6*seen+(near<5?-55:0)+rand()*1.2;
+  const score=near-6*seen+(game.tdm?clamp((lineup[i].team?-1:1)*n.z/arena.sz,-1,1)*7:0)+(near<5?-55:0)+rand()*1.2;
   if(score>best){best=score;point=n}
  }
  const v=lineup[i],{x,z}=point;
- return Object.assign(spawn(0,w),{x,z,yaw:Math.atan2(x,z),team:i,ai:!!v.ai,name:v.name});
+ return Object.assign(spawn(0,w),{x,z,yaw:Math.atan2(x,z),team:game.tdm?v.team:i,ai:!!v.ai,name:v.name});
 }
 function spawnAll(){
  players=[];minds=[];botClock=0;
@@ -2706,11 +3000,12 @@ function prepareActors(){
   const allied=+(online()&&p.team===ourSide()),index=used[allied]++;
   const actor=actorPool[allied][index]??=soldier(!!allied);
   actor.remote=null;actor.flash=0;actor.root.visible=false;
+  remotePaint(actor,i);
   actors[i]=actor;arena.scene.add(actor.root);
  });
 }
 function teamOverlay(viewer){
- if(!online()||deathmatch()||players.length<=2)return;
+ if(!online()||game.ffa||players.length<=2)return;
  ctx.save();ctx.textAlign='center';ctx.font='bold 12px Arial';
  for(const [i,p] of players.entries()){
   if(p===viewer||p.hp<=0||p.team!==ourSide()||!actors[i])continue;
@@ -2741,6 +3036,7 @@ function teamStatus(viewer){
 let phaseText='',phaseSub='',count=-1,lastFrame=now(),matchId=0;
 function clearRound(){
  $('killFeed').replaceChildren();$('guard').hidden=$('revive').hidden=$('scorePanel').hidden=true;
+ $('streak').hidden=true;inspectTime=0;
  scoreKey=eliminationNote='';
  updateEffects(Infinity);hit=shake=hurt=flash=kick=0;count=-1;
  release();pending=[];batch=[];history=[];sequence=0;lastStamp=0;
@@ -2750,13 +3046,13 @@ function clearRound(){
 }
 function newRound(){
  game.r++;game.phase='ready';game.t=3;game.winner=-1;game.head=false;game.reason='';
- if(deathmatch())spawnAll();else if(online())spawnTeam();else players=[spawn(0,players[0]?.w??0),spawn(1,[0,1,0,2,0][(game.r-1)%5])];
+ if(game.ffa)spawnAll();else if(online())spawnTeam();else players=[spawn(0,players[0]?.w??0),spawn(1,[0,1,0,2,0][(game.r-1)%5])];
  if(game.r===1)newTotals();
  damageCredit=players.map(()=>new Set());
  bot=brain();clearRound();syncPhase();snapshot();
 }
 function begin(){
- matchId++;game={id:matchId,r:0,s:[0,0],ffa:online()&&freeMode};players=[];local=0;
+ matchId++;game={id:matchId,r:0,s:[0,0],ffa:online()&&freeMode,tdm:online()&&teamRace};players=[];local=0;
  enterGame();newRound();
 }
 function enterGame(){
@@ -2780,6 +3076,7 @@ function syncPhase(){
   case 'ready':count=-1;break;
   case 'live':sfx('fight');break;
   case 'break':{
+   if(game.tdm){const won=game.winner===ourSide();phaseText=won?'Victory':'Defeat';phaseSub=sideNames[game.winner]+' reached 40 kills';sfx(won?'win':'loss');break}
    if(deathmatch()){
     const first=game.winner===local;
     phaseText=first?'Victory':seatName(game.winner)+' wins';
@@ -2793,12 +3090,14 @@ function syncPhase(){
   case 'end':{
    release();frozen=false;unlock();$('hud').hidden=true;ctx.clearRect(0,0,W,H);
    $('result').textContent=game.s[ourSide()]===5?'Victory':'Defeat';$('finalScore').textContent=game.s[ourSide()]+'  —  '+game.s[1-ourSide()];
-   if(deathmatch()){
+   if(game.tdm){setText("result",game.winner===ourSide()?"Victory":"Defeat");setText("finalScore",sideNames[game.winner]+" won  ·  "+game.s[ourSide()]+" — "+game.s[1-ourSide()])}
+   if(game.ffa){
     setText('result',game.winner===local?'Victory':'Match over');
     setText('finalScore',seatName(game.winner)+' won with '+game.stats[game.winner][0]+' kills');
    }
    drawRanks($('finalStats'));
-   $('again').disabled=role==='guest';$('again').textContent=!online()?'Rematch':hosting?'Back to lobby':'Waiting for host…';showPanel('finish');break;
+   $('ballot').hidden=!online();if(hosting)votes.clear();
+   $('again').disabled=role==='guest'&&!manager();$('again').textContent=!online()?'Rematch':manager()?'Back to lobby':'Waiting for host…';showPanel('finish');break;
   }
  }
 }
@@ -2814,7 +3113,7 @@ function advance(dt){
  if(game.phase==='ready'){game.phase='live';game.t=deathmatch()?0:LIMIT;syncPhase();snapshot()}
  else if(game.phase==='live')endRound(timeoutSide(),false,'time');
  else if(game.phase==='break'){
-  if(deathmatch()||game.s.includes(5)){game.phase='end';game.t=0;syncPhase();snapshot()}
+  if(deathmatch()||game.s.includes(5)){game.phase='end';game.t=0;syncPhase();snapshot();if(hosting)openBallot()}
   else newRound();
  }
 }
@@ -2824,7 +3123,9 @@ function hud(){
  const p=cameraPlayer(),g=guns[p.w],time=game.phase==='ready'?LIMIT:game.phase==='live'?Math.ceil(game.t):0;
  setText('time',String(Math.floor(time/60)).padStart(2,'0')+':'+String(time%60).padStart(2,'0'));
  setText('round','Round '+game.r);setText('our',game.s[ourSide()]);setText('their',game.s[1-ourSide()]);
- if(deathmatch()){
+ setText('sideLabel',game.tdm?sideNames[ourSide()]:'You');
+ if(game.tdm){setText('round','First to');setText('time',TEAM_GOAL);setText('enemy',sideNames[1-ourSide()]);}
+ if(game.ffa){
   const kills=game.stats.map(row=>row[0]);
   setText('round','First to');setText('time',GOAL);setText('our',kills[local]);setText('their',Math.max(...kills));setText('enemy','Leader');
  }
@@ -2864,13 +3165,14 @@ function overlay(p,scope){
    ctx.rotate(pi/2);line(0,3,0,r,'#060a0c',1.25);line(0,r*.59,0,r,'#020509',5);
    for(let i=1;i<=8;i++)line(-3,i*r*.062,i%4===0?10:3,i*r*.062,'#080e10',1.5)
   }
- }else if(p.ads<.8){
-  const gap=5+Math.min(10,Math.hypot(p.vx,p.vz)*1.12)+kick*12+(p.w===1?9:0);
-  for(let i=0;i<4;i++){
-   ctx.rotate(pi/2);line(0,gap,0,gap+8,'#0009',4);line(0,gap,0,gap+8,'white',1.9)
-  }
- }
- ctx.fillStyle=scope||p.ads>.8?'#ff403c':'white';ctx.fillRect(-1.6,-1.6,3.2,3.2);
+ } 
+ reticle(ctx,Math.min(10,Math.hypot(p.vx,p.vz)*1.12)+kick*12+(p.w===1?9:0),scope||p.ads>=.8);
+
+
+
+
+
+
  if(hit>0){
   ctx.save();ctx.globalAlpha=Math.min(1,hit*10);
   for(let i=0;i<4;i++){ctx.rotate(pi/2);line(6,6,14,14,'#16171d99',4);line(6,6,14,14,hitHead?'#ff3347':'#fff',2.6)}
@@ -2903,19 +3205,95 @@ function chosenName(){
 function member(id,name,team){
  let label=cleanName(name)||'Player '+(id+1);
  if(members.some(m=>m.name===label))label=label.slice(0,10)+' #'+(id+1);
- return {id,name:label,team,ready:false};
+ return {id,name:label,team,ready:false,skins:[0,0,0]};
 }
+function updateSkins(id,values){
+ const player=members.find(p=>p.id===id);if(!player)return;
+ const skins=player.skins=cleanSkins(values);const i=lineup.findIndex(p=>p.id===id);
+ if(i<0||!game?.skins)return;
+ lineup[i].skins=game.skins[i]=skins;
+ if(actors[i])remotePaint(actors[i],i);snapshot('loadout');
+}
+// Only the authority resolves the vote and chooses the next map.
+let votes=new Map(),voteEnds=0;
+function openBallot(){
+ votes.clear();voteEnds=now()+10;
+ broadcastVotes();
+}
+function castVote(id,d){
+ if(game?.phase!=='end'||d.id!==game.id||!members.some(m=>m.id===id)||!Number.isInteger(d.map)||!maps[d.map])return;
+ votes.set(id,d.map);broadcastVotes();
+}
+function broadcastVotes(){
+ const tally=maps.map(()=>0);
+ for(const m of members)if(votes.has(m.id))tally[votes.get(m.id)]++;
+ const state={type:'votes',id:game.id,tally,total:members.length,wait:members.length===1||tally.reduce((s,n)=>s+n,0)===members.length?0:Math.max(0,voteEnds-now())};
+ for(const link of links.values())if(link.joined)write(link,{...state,mine:votes.get(link.id)});
+ showBallot({...state,mine:votes.get(0)});
+}
+function nextArena(){
+ const scores=maps.map(()=>0);
+ for(const m of members)if(votes.has(m.id))scores[votes.get(m.id)]++;
+ const top=Math.max(...scores),tied=scores.map((v,i)=>v===top?i:-1).filter(i=>i>=0);
+ if(top)selectMap(tied[Math.floor(rand()*tied.length)]);
+ votes.clear();
+}
+
+let voteUntil=0;
+function showBallot(d){
+ if(game?.phase!=='end'||d.id!==game.id||!Array.isArray(d.tally)||d.tally.length!==maps.length)return;
+ voteUntil=now()+clamp(d.wait||0,0,10);
+ const voted=d.tally.reduce((s,n)=>s+n,0);
+ setText('voted',voted+' / '+d.total+' voted');
+ [...$('candidates').children].forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(d.mine===i));
+  b.lastElementChild.textContent=d.tally[i];
+ });
+ refreshBallot();
+}
+function refreshBallot(){
+ if(panel!=='finish'||!online()||!manager())return;
+ const secs=Math.ceil(voteUntil-now());
+ $('again').disabled=secs>0;
+ setText('again',secs>0?'Continue in '+secs+'s':'Back to lobby');
+}
+function ballotButtons(){
+ names.forEach((name,i)=>{
+  const b=document.createElement('button');
+  b.style.setProperty('--shot',$('arenas').children[i].style.getPropertyValue('--bg'));
+  b.append(fragment(name),document.createElement('b'));b.lastElementChild.textContent='0';
+  b.onclick=()=>{
+   if(!game||game.phase!=='end')return;
+   const d={type:'mapVote',map:i,id:game.id};
+   if(hosting)castVote(0,d);else send(d);
+  };
+  $('candidates').append(b);
+ });
+}
+function streakCall(i,n){
+ if(n<2||i!==local&&n<5||n>5&&n%5!==0)return;
+ const label=({2:'Double',3:'Triple',4:'Rampage',5:'Dominating',10:'Unstoppable',15:'Relentless',20:'Flawless'})[n]||'On fire';
+ const el=$('streak');
+ el.firstElementChild.textContent=label;
+ el.lastElementChild.textContent=(i===local?'':seatName(i)+'  ·  ')+n+' kill streak';
+ el.hidden=false;el.getAnimations().forEach(a=>a.cancel());
+ const anim=el.animate([{opacity:0,transform:'translate(-50%,8px)'},{opacity:1,transform:'translate(-50%,0)',offset:.08},{opacity:1,offset:.78},{opacity:0,transform:'translate(-50%,-6px)'}],1850);
+ anim.onfinish=()=>{el.hidden=true};
+ sfx(n>=5?'spree':'streak',i===local?.9:.45);
+}
+
 // Deathmatch keeps ready votes, invites, bot filling and the same host authority.
 let freeMode=false,slotsFFA=8;
+let teamRace=false;
 function pickFormat(n,ffa){
- freeMode=ffa;
- chooseSize(ffa?4:n);
+ teamRace=n===6;freeMode=ffa;
+ chooseSize(ffa||teamRace?4:n);
 }
 function setFormatUI(){
  const race=!!mode&&freeMode;
- select('sizes',freeMode?4:teamSize-1);
- setText('modeLabel',mode?(race?'Free for all':teamSize+'v'+teamSize):'1v1');
- setText('victoryRule',race?'First to 20':'First to 5');
+ select('sizes',teamRace?5:freeMode?4:teamSize-1);
+ setText('modeLabel',mode?(teamRace?'Team DM':race?'Free for all':teamSize+'v'+teamSize):'1v1');
+ setText('victoryRule',mode&&teamRace?'First to 40':race?'First to 20':'First to 5');
  $('hostSizes').classList.toggle('race',race);
 }
 function deathmatchList(){
@@ -2929,7 +3307,7 @@ function deathmatchList(){
 function raceRoom(plan,mine,note){
  const n=plan.length,ready=members.filter(v=>v.ready).length;
  setText('roomCount',members.length+' / '+slotsFFA+' players');
- $('seats').value=slotsFFA;$('seats').disabled=!hosting;
+ $('seats').value=slotsFFA;$('seats').disabled=!manager();
  for(const option of $('seats').options)option.disabled=+option.value<members.length;
  const grid=$('freeRoster');grid.replaceChildren();
  for(let i=0;i<slotsFFA;i++){
@@ -2937,14 +3315,14 @@ function raceRoom(plan,mine,note){
   el.className='member'+(p?.ai?' cpu':!p?' vacant':p.ready?' ready':'')+(self?' self':'');
   const name=document.createElement('b'),state=document.createElement('small');
   name.textContent=p?p.name+(self?' (you)':''):'Open slot';
-  state.textContent=!p?'':p.ai?'Medium':p.ready?'Ready':p.id===0?'Host':'Waiting';
+  state.textContent=!p?'':p.ai?'Medium':p.ready?'Ready':p.id===roomOwner?'Host':'Waiting';
   el.append(name,state);grid.append(el);
  }
  setText('format','FFA · 20 kills');
  setText('composition',n+' players'+(n>members.length?' incl. '+(n-members.length)+' AI':'')+' · '+ready+' ready');
- setText('readyText',note||(n<2?(hosting?'Invite a friend or fill open slots with Medium bots.':'Waiting for another player.'):mine.ready?'Waiting for the others.':'Everyone is a target. Respawn after 3 seconds.'));
+ setText('readyText',note||(n<2?(manager()?'Invite a friend or fill open slots with Medium bots.':'Waiting for another player.'):mine.ready?'Waiting for the others.':'Everyone is a target. Respawn after 3 seconds.'));
  $('enter').disabled=n<2;
- setText('enter',mine.ready?'Cancel ready':hosting&&ready===members.length-1?'Start match':'Ready up');
+ setText('enter',mine.ready?'Cancel ready':manager()&&ready===members.length-1?'Start match':'Ready up');
 }
 $('seats').onchange=e=>lobbyAction('seats',+e.target.value);
 function plannedTeams(){
@@ -2966,6 +3344,7 @@ function chooseSize(n){
 function lobbyAction(action,value){
  if(game||panel!=='ready')return;
  const d={type:'lobbyAction',action,value,revision};
+ if(special&&manager()&&['size','seats','fill','random'].includes(action))for(const key of ['capacity','seats','fill','shuffle','enter'])$(key).disabled=true;
  if(hosting)updateLobby(0,d);else send(d);
 }
 $('capacity').onchange=e=>lobbyAction('size',+e.target.value);
@@ -2981,7 +3360,7 @@ function broadcastLobby(changed=false,note=''){
   for(const m of members)m.ready=false;
  }
  for(const link of links.values()){
-  if(link.joined)write(link,{type:'lobby',map:mapId,capacity:teamSize,free:freeMode,seats:slotsFFA,fill:fillMode,list:members,self:link.id,revision,swapFrom,note});
+  if(link.joined)write(link,{type:'lobby',map:mapId,capacity:teamSize,tdm:teamRace,free:freeMode,seats:slotsFFA,fill:fillMode,list:members,self:link.id,revision,swapFrom,note});
  }
  renderLobby(note);
 }
@@ -3041,16 +3420,16 @@ function renderLobby(note=''){
  if(!mine.ready&&locked&&awaitingVote!==true)unlock();
  const plan=plannedTeams(),totals=counts(plan),bots=plan.length-members.length;
  const active=totals[0]&&totals[1],allReady=members.filter(m=>m.ready).length;
- setText('readyMap',names[mapId]);setText('room',room);
+ setText('readyMap',names[mapId]+(special?'  /  '+(regional||'Dedicated'):''));setText('room',room);
  setText('roomCount',members.length+' / '+(teamSize*2)+' players');
- $('invite').hidden=!hosting;$('copy').disabled=false;
- $('capacity').value=teamSize;$('capacity').disabled=!hosting;
+ $('invite').hidden=!manager();$('copy').disabled=false;
+ $('capacity').value=teamSize;$('capacity').disabled=!manager();
  for(const opt of $('capacity').options)opt.disabled=+opt.value<Math.max(humanCount(0),humanCount(1));
- $('fill').value=fillMode;$('fill').disabled=!hosting;
+ $('fill').value=fillMode;$('fill').disabled=!manager();
  $('fill').parentElement.hidden=teamSize===1;
- $('shuffle').hidden=!hosting;$('shuffle').disabled=members.length<2;
+ $('shuffle').hidden=!manager();$('shuffle').disabled=members.length<2;
  $('ready').classList.toggle('raceRoom',freeMode);
- setText('lobbyTitle',freeMode?'Free for all':'Team lobby');
+ setText('lobbyTitle',teamRace?'Team Deathmatch':freeMode?'Free for all':'Team lobby');
  $('rosters').hidden=freeMode;$('freeRoster').hidden=!freeMode;
  $('capacity').parentElement.hidden=freeMode;$('seats').parentElement.hidden=!freeMode;
  $('fill').options[1].hidden=freeMode;$('fill').options[1].disabled=freeMode;
@@ -3068,7 +3447,7 @@ function renderLobby(note=''){
    row.className='member'+(v?.ai?' cpu':!v?' vacant':v.ready?' ready':'')+(self?' self':'');
    label.textContent=v?v.name+(self?' (you)':''):'Open slot';
    label.title=label.textContent;
-   state.textContent=!v?'':v.ai?'Medium':v.ready?'Ready':v.id===0?'Host':'Waiting';
+   state.textContent=!v?'':v.ai?'Medium':v.ready?'Ready':v.id===roomOwner?'Host':'Waiting';
    row.append(label,state);column.append(row);
   }
   const btn=$('side'+side);btn.disabled=mine.team===side||swapFrom!==null;
@@ -3083,14 +3462,14 @@ function renderLobby(note=''){
   setText('denySwap',canSwap?'Decline':'Cancel');
  }
  const size=totals.join('v');
- setText('format',size);
+ setText('format',teamRace?size+' · First to 40':size);
  setText('composition',members.length+(members.length===1?' player':' players')+(bots?' + '+bots+' Medium bot'+(bots===1?'':'s'):'')+' · '+allReady+' ready');
- const prompt=!active?(hosting&&teamSize>1?'Invite friends or choose Medium bots above.':'Waiting for a player on the other side.'):
+ const prompt=!active?(manager()&&teamSize>1?'Invite friends or choose Medium bots above.':'Waiting for a player on the other side.'):
   mine.ready?'Waiting for the others.'+(touchMode?'':' Press Esc to change your side.'):
-  'Choose your side. The match starts when everyone is ready.';
+  teamRace?'First team to 40 kills. Unlimited respawns.':'Choose your side. The match starts when everyone is ready.';
  setText('readyText',note||prompt);
  $('enter').disabled=!active||!!asker;
- setText('enter',mine.ready?'Cancel ready':hosting&&allReady===members.length-1?'Start '+size:'Ready up');
+ setText('enter',mine.ready?'Cancel ready':manager()&&allReady===members.length-1?'Start '+size:'Ready up');
 }
 function vote(){
  const m=selfMember();if(!m||game||awaitingVote!==null)return;
@@ -3121,6 +3500,7 @@ function lobby(busy=false){
 }
 function stopPeer(){
  peerToken++;const p=peer;peer=null;connected=hosting=false;deadline=0;room='';ping=0;
+ special=false;roomOwner=0;regionLabel='';
  for(const link of links.values())try{link.c.close()}catch{}
  links.clear();members=[];lineup=[];selfId=0;nextMember=1;swapFrom=null;revision=0;fillMode='off';awaitingVote=null;
  try{if(p&&!p.destroyed)p.destroy()}catch{}
@@ -3142,6 +3522,7 @@ function disconnect(link){
  if(!link.joined)return;
  const departed=members.find(m=>m.id===link.id);
  members=members.filter(m=>m.id!==link.id);
+ if(game?.phase==='end')broadcastVotes();
  if(!game){broadcastLobby(true,departed.name+' left the room.');return}
  if(teamSize===1&&!deathmatch()){failed('Opponent disconnected. Host or join another match.');return}
  const i=lineup.findIndex(m=>m.id===link.id);
@@ -3151,9 +3532,156 @@ function disconnect(link){
   minds[i]=brain();snapshot();
  }
 }
+// The default public site stays peer-hosted. A spare device can serve a private
+// room independently, or the same client can use a self-hosted Node deployment.
+let service=null,roomOwner=0,regionLabel='',special=false,serviceLoop=null;
+const manager=()=>hosting||special&&roomOwner===selfId;
+const gameConfig=()=>({map:mapId,mode:teamRace?'tdm':freeMode?'ffa':'teams',size:teamSize});
+const regional=document.querySelector('meta[name="breachline-region"]')?.content;
+function shutdownService(message=''){
+ clearInterval(serviceLoop);serviceLoop=null;
+ const prev=service;service=null;
+ prev?.peer?.destroy();
+ for(const k of ['serverInfo','serverShare','stopServer'])$(k).hidden=true;
+ for(const k of ['startHere','goServer','playServer','exitServer'])$(k).hidden=false;
+ $('playServer').disabled=$('goServer').disabled=false;setText('serverHint',message);
+}
+$('serverOption').onclick=()=>{
+ shutdownService();
+ setText('serverMode',names[mapId]+'  /  '+(teamRace?'Team Deathmatch':freeMode?'Free for all':teamSize+'v'+teamSize));
+ showPanel('serverScreen');
+};
+$('exitServer').onclick=()=>{stopPeer();shutdownService();showPanel(null)};
+$('stopServer').onclick=()=>{shutdownService();showPanel(null)};
+$('serverShare').onclick=async()=>{
+ if(!service)return;
+ const url=location.origin+location.pathname+'#room='+service.code;
+ try{await navigator.clipboard.writeText(url);setText('serverHint','Invite copied. Keep this tab active.')}
+ catch{setText('serverHint','Share the room code with your friends.')}
+};
+$('goServer').onclick=async()=>{
+ if(service)return;
+ const session=service={code:makeRoom()};
+ $('playServer').disabled=$('goServer').disabled=true;setText('serverHint','Starting dedicated room…');
+ try{
+  const {createArena}=await import('./arena.js');
+  if(session!==service)return;
+  const engine=createArena(T,gameConfig());
+  const p=session.peer=new Peer(prefix+session.code,{debug:0});
+  const fatal=()=>{if(service===session)shutdownService('Room unavailable. Check your connection and retry.')};
+  p.on('error',e=>{if(!p.open||!['peer-unavailable','webrtc'].includes(e.type))fatal()});
+  p.on('close',fatal);
+  p.on('disconnected',fatal);
+  p.on('open',()=>{
+   for(const k of ['startHere','goServer','playServer','exitServer'])$(k).hidden=true;
+   for(const k of ['serverInfo','serverShare','stopServer'])$(k).hidden=false;
+   setText('serviceCode',session.code);setText('serviceState','Lobby · Waiting for players');
+   setText('serverHint','Join on another device. Keep this tab active.');
+   let last=0;
+   serviceLoop=setInterval(()=>{
+    engine.tick();
+    if(now()-last<.4)return;
+    last=now();const state=engine.status();
+    setText('serviceState',state.map+'  ·  '+state.phase+'  ·  '+state.count+' connected');
+   },1000/60);
+  });
+  p.on('connection',c=>{
+   c.on('open',()=>{if(service===session)engine.join(c,c.metadata)});
+   c.on('data',d=>engine.message(c,d));
+   c.on('close',()=>engine.leave(c));c.on('error',()=>engine.leave(c));
+  });
+ }catch{if(session===service)shutdownService('Could not start the server. Check your connection and refresh.')}
+};
+function connectNode(host,code){
+ stopPeer();const token=peerToken;
+ const path=new URL('/match',location.href);
+ path.protocol=path.protocol==='https:'?'wss:':'ws:';
+ const socket=new WebSocket(path);
+ peer={open:false,destroy(){socket.close()}};
+ const c={get open(){return socket.readyState===1},send(o){socket.send(JSON.stringify(o))},close(){socket.close()}};
+ const link={c,joined:true,lastPong:now(),nextPing:0};links.set(c,link);
+ lobby(true);deadline=now()+18;status('Connecting to '+regional+'…');
+ socket.onopen=()=>{
+  if(token!==peerToken)return;
+  connected=peer.open=true;
+  c.send({type:'join',code:host?'':code,config:gameConfig(),name:chosenName(),skins:kit.skins,arsenal:true,compact:true});
+ };
+ socket.onmessage=e=>{
+  if(token!==peerToken)return;
+  let d;try{d=JSON.parse(e.data)}catch{return}
+  if(d?.type==='room'){room=d.code;return}
+  if(d?.type)receive(link,d);
+ };
+ socket.onclose=()=>{if(token===peerToken)failed('Server connection closed. Try joining again.')};
+}
+if(regional){$('serverOption').hidden=true;setText('status','Dedicated · '+regional)}
+// Same-device hosting. The local player uses the same command protocol as the
+// other seven slots. The match worker never touches the canvas or controls.
+$('playServer').onclick=()=>{
+ stopPeer();
+ const token=peerToken,nick=chosenName(),code=room=makeRoom();
+ const channels=new Map();let worker,network,deadlineTimer,next=0;
+ function fail(message){
+  if(token!==peerToken)return;
+  if(connected)failed(message);
+  else{stopPeer();setText('serverHint',message);$('playServer').disabled=$('goServer').disabled=false}
+ }
+ try{
+  worker=new Worker('./match-worker.js',{type:'module'});
+  const post=(type,id,d,buffered=0)=>worker.postMessage({type,id,d,buffered});
+  peer={open:false,destroy(){
+   clearTimeout(deadlineTimer);network?.destroy();worker.terminate();channels.clear();
+   $('playServer').disabled=$('goServer').disabled=false;
+  }};
+  $('playServer').disabled=$('goServer').disabled=true;
+  setText('serverHint','Opening the room…');
+  deadlineTimer=setTimeout(()=>fail('Could not start. Try Host match instead.'),22000);
+  worker.onerror=()=>fail('Background hosting is unavailable. Try Host match instead.');
+  const c={open:true,send(data){post('message',0,data)},close(){c.open=false}};
+  const self={c,joined:true,lastPong:now(),nextPing:0};
+  worker.onmessage=e=>{
+   if(token!==peerToken)return;
+   const {type,id,d}=e.data;
+   if(type==='started'){
+    network=new Peer(prefix+code,{debug:0});
+    network.on('open',()=>{
+     if(token!==peerToken)return;
+     connected=peer.open=true;links.set(c,self);self.lastPong=now();
+     post('join',0,{name:nick,arsenal:true,skins:kit.skins});
+    });
+    network.on('connection',ch=>{
+     const n=++next;
+     const leave=()=>{if(channels.delete(n)&&token===peerToken)post('leave',n)};
+     ch.on('open',()=>{
+      if(token!==peerToken||channels.size>=10){ch.close();return}
+      channels.set(n,ch);
+      post('join',n,{name:ch.metadata?.name,skins:cleanSkins(ch.metadata?.skins),arsenal:!!ch.metadata?.arsenal});
+     });
+     ch.on('data',msg=>{if(channels.has(n))post('message',n,msg,ch.dataChannel?.bufferedAmount||0)});
+     ch.on('close',leave);ch.on('error',leave);
+    });
+    network.on('error',err=>{if(!connected||!['peer-unavailable','webrtc'].includes(err.type))fail('Room unavailable. Check your connection and try again.')});
+    network.on('close',()=>fail('Room closed.'));
+    network.on('disconnected',()=>fail('Disconnected from the room service.'));
+   }else if(type==='send'){
+    if(id===0){
+     if(d.type==='lobby')clearTimeout(deadlineTimer);
+     receive(self,d);
+    }else{
+     const ch=channels.get(id);if(ch?.open)try{ch.send(d)}catch{ch.close()}
+    }
+   }else if(type==='close'){
+    if(!id)fail('Room closed.');else channels.get(id)?.close();
+   }
+  };
+  post('start',0,gameConfig());
+ }catch{fail('Background hosting is unavailable. Try Host match instead.')}
+};
+
 function connect(host){
  const code=$('code').value.trim().toUpperCase();
  if(!host&&(code.length!==5||[...code].some(c=>!alphabet.includes(c)))){status('Enter 5 letters or digits, excluding 0, O, I and 1.',true);return}
+ if(regional){connectNode(host,code);return}
  if(!window.Peer){status('PeerJS could not load. Check your connection and refresh.',true);return}
  stopPeer();hosting=host;room=host?makeRoom():code;const token=peerToken,nick=chosenName();
  lobby(true);status(host?'Opening room…':'Joining room…');deadline=now()+16;
@@ -3169,10 +3697,10 @@ function connect(host){
   p.on('open',()=>{
    if(token!==peerToken)return;
    if(host){
-    role='host';selfId=0;members=[member(0,nick,0)];deadline=0;connected=true;
+    role='host';selfId=0;members=[member(0,nick,0)];members[0].skins=kit.skins.slice();deadline=0;connected=true;
     broadcastLobby();
    }else{
-    try{bind(p.connect(prefix+room,{reliable:true,serialization:'json',metadata:{name:nick,mapCount:maps.length,deathmatch:true,compact:true}}))}
+    try{bind(p.connect(prefix+room,{reliable:true,serialization:'json',metadata:{name:nick,mapCount:maps.length,deathmatch:true,compact:true,arsenal:true,skins:kit.skins}}))}
     catch{failed('Could not reach room.')}
    }
   });
@@ -3193,6 +3721,7 @@ function connect(host){
       write(link,{type:'reject',reason:'Refresh the game to load the new maps, then join again.'});
       setTimeout(()=>{if(token===peerToken)disconnect(link)},600);return;
      }
+    if(teamRace&&!c.metadata?.arsenal){write(link,{type:'reject',reason:'Refresh to play Team Deathmatch.'});setTimeout(()=>{if(token===peerToken)disconnect(link)},600);return}
      if(freeMode&&!c.metadata?.deathmatch){
       write(link,{type:'reject',reason:'Refresh the game to join Free for All.'});
       setTimeout(()=>{if(token===peerToken)disconnect(link)},600);return;
@@ -3204,6 +3733,7 @@ function connect(host){
      link.id=nextMember++;link.joined=true;
      const side=freeMode?0:humanCount(0)<=humanCount(1)?0:1;
      members.push(member(link.id,c.metadata?.name,side));
+     members.at(-1).skins=cleanSkins(c.metadata?.skins);
      broadcastLobby(true);
     }else{link.joined=true;connected=true;deadline=now()+12}
    });
@@ -3301,15 +3831,17 @@ const validRoster=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite
 function applyState(d){
  const g=d.g;
  if(!g||!Array.isArray(d.p)||d.p.length<2||d.p.length>8||!Number.isInteger(d.slot)||!d.p[d.slot]||!Array.isArray(g.s)||!['ready','live','break','end'].includes(g.phase))return;
- if(g.ffa&&(!validRoster(g.safe,d.p.length)||!validRoster(g.revive,d.p.length)))return;
+ if((g.ffa||g.tdm)&&(!validRoster(g.safe,d.p.length)||!validRoster(g.revive,d.p.length)))return;
  if(!Array.isArray(g.stats)||g.stats.length!==d.p.length||!g.stats.every(validVector)){
-  if(g.ffa)return;
+  if((g.ffa||g.tdm))return;
   g.stats=d.p.map(()=>[0,0,0]);
  }
  const next=d.p.map(unpack);if(next.includes(null))return;
  const fresh=!game||game.id!==g.id,round=fresh||game.r!==g.r,phase=round||game.phase!==g.phase;
+ if((g.ffa&&g.tdm)||(g.tdm&&next.some(p=>p.team>1)))return;
  if(g.ffa&&next.some((p,i)=>p.team!==i))return;
  const old=players;game=g;players=next;local=d.slot;
+ if(!round&&d.type!=='motion')actors.forEach((actor,i)=>remotePaint(actor,i));
  if(fresh)enterGame();
  if(round)clearRound();
  lastStamp=d.stamp;
@@ -3318,14 +3850,14 @@ function applyState(d){
  if(!round){
   players.forEach((q,i)=>{
    const prev=old[i];if(!prev||i===local||!q.hp)return;
-   if(g.ffa&&!prev.hp){resetView(i);return}
+   if((g.ffa||g.tdm)&&!prev.hp){resetView(i);return}
    if(!q.slide&&Math.floor(prev.walk/pi)!==Math.floor(q.walk/pi))soundAt(q,'step',q.sprinting?1.2:1-.7*q.c);
    if(prev.ground!==q.ground)soundAt(q,q.ground?'land':'jump');
    if(!prev.load&&q.load)soundAt(q,'reload');
    if(!prev.slide&&q.slide)soundAt(q,'slide');
   });
  }
- if(!round&&g.ffa&&me().hp>0&&old[local]?.hp===0)resetView(local);
+ if(!round&&(g.ffa||g.tdm)&&me().hp>0&&old[local]?.hp===0)resetView(local);
  pending=pending.filter(c=>c.id>d.ack);
  if(me().hp>0){
   for(const c of pending)step(me(),c.u,c.dt,true);
@@ -3342,6 +3874,8 @@ function receive(link,d){
   case 'bye':disconnect(link);return;
  }
  if(hosting){
+  if(d.type==='paint')updateSkins(link.id,d.skins);
+  if(d.type==='mapVote')castVote(link.id,d);
   if(d.type==='lobbyAction')updateLobby(link.id,d);
   if(d.type==='fire'||d.type==='input')applyInput(link,d);
   return;
@@ -3350,16 +3884,18 @@ function receive(link,d){
  if(d.type==='lobby'){
   if(game&&game.phase!=='end'||!Number.isInteger(d.map)||d.map<0||d.map>=maps.length||![1,2,3,4].includes(d.capacity)||!Array.isArray(d.list)||d.list.length>8||!d.list.every(m=>m&&[0,1].includes(m.team)&&typeof m.name==='string')||!d.list.some(m=>m.id===d.self))return;
   if(game)reopenRoom();
+  special=d.server===true;roomOwner=d.owner??0;
   deadline=0;role='guest';selfId=d.self;members=d.list;
   if(revision!==d.revision||selfMember().ready===awaitingVote)awaitingVote=null;
   revision=d.revision;swapFrom=d.swapFrom;
-  freeMode=d.free===true;slotsFFA=Number.isInteger(d.seats)?clamp(d.seats,2,8):8;
+  freeMode=d.free===true;teamRace=!freeMode&&d.tdm===true;slotsFFA=Number.isInteger(d.seats)?clamp(d.seats,2,8):8;
   chooseSize(d.capacity);fillMode=d.fill;selectMap(d.map);renderLobby(d.note);
   return;
  }
  if(role!=='guest')return;
+ if(d.type==='votes'){if(special)roomOwner=d.owner;showBallot(d);return}
  if(d.type==='motion'){applyMotion(d);return}
- if(d.type==='state'||d.type==='roundEnd')applyState(d);
+ if(d.type==='state'||d.type==='loadout'||d.type==='roundEnd')applyState(d);
  else if(d.type==='shot'&&game&&(d.id===undefined||d.id===game.id)&&d.round===game.r&&validVector(d.origin)&&Array.isArray(d.rays)&&Number.isInteger(d.i)&&players[d.i]&&guns[d.w])showShot(d);
 }
 function heartbeat(t){
@@ -3392,9 +3928,9 @@ function historyReplaceOnline(){
 }
 $('decline').onclick=clearInvite;
 $('invite').onclick=async()=>{
- if(!hosting||!peer?.open||!room)return;
+ if(!manager()||!peer?.open||!room)return;
  const localFile=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
- const token=peerToken,link=(localFile?'https://sahilvuppala.github.io/breachline/':location.origin+location.pathname)+'#room='+room;
+ const token=peerToken,link=(localFile&&!regional?'https://sahilvuppala.github.io/breachline/':location.origin+location.pathname)+'#room='+room;
  try{
   await navigator.clipboard.writeText(link);
   if(token===peerToken)status('Invite copied. Send it to a friend and keep this tab open.');
@@ -3422,7 +3958,9 @@ function showPanel(name){
  panel=name||'';$('modal').hidden=!panel;
  for(const child of $('modal').children)child.hidden=child.id!==panel;
  $('menu').inert=!!panel;
+ if(panel==='locker')$('sightPreview').style.setProperty('--scene',$('arenas').children[mapId].style.getPropertyValue('--bg'));
  if(panel==='controls'){refreshControls();$('controls').scrollTop=0;keySlots[0].button.focus({preventScroll:true})}
+ if(panel==='locker'){currentGun=me()?.w||0;turn=pitch=0;$('locker').scrollTop=0;displayKit()}
 }
 function select(key,i){
  [...$(key).children].forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j?'true':'false')});
@@ -3479,7 +4017,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){release();
 addEventListener('keydown',e=>{
  if(draft&&e.code==='Escape'){finishEditor(false);return}
  if(captureSlot){e.preventDefault();if(!e.repeat)assignBind(e.code);return}
- if(e.code==='Escape'&&['controls','settings'].includes(panel)){showPanel(game?'pause':null);return}
+ if(e.code==='Escape'&&['controls','settings','locker'].includes(panel)){showPanel(game?'pause':null);return}
  pressInput(e.code,e);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
@@ -3515,9 +4053,10 @@ function toMenu(){
 }
 $('start').onclick=()=>{role='bot';begin();capture()};
 $('enter').onclick=vote;
-$('again').onclick=()=>{if(online()){if(hosting)reopenRoom()}else{begin();capture()}};
+$('again').onclick=()=>{if(online()){if(hosting){nextArena();reopenRoom()}else if(manager())send({type:'reopen',id:game.id})}else{begin();capture()}};
 $('resume').onclick=capture;
-all('[data-open]').forEach(b=>b.onclick=()=>showPanel(b.dataset.open));
+all('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open==='locker')kitTab=0;showPanel(b.dataset.open)});
+$('openSight').onclick=()=>{kitTab=1;showPanel('locker')};
 all('[data-close]').forEach(b=>b.onclick=()=>showPanel(game?'pause':null));
 all('[data-leave]').forEach(b=>b.onclick=toMenu);
 function playFrame(dt,elapsed,t){
@@ -3559,11 +4098,14 @@ let lastPreview=-1;
 function frame(){
  const t=now(),elapsed=Math.max(.00001,t-lastFrame),dt=Math.min(elapsed,.05);lastFrame=t;
  heartbeat(t);
+ if(game?.phase==='end')refreshBallot();
+ if(service){requestAnimationFrame(frame);return}
  if(!game){if(!draft)orbitTime+=dt;if(!document.hidden&&t-lastPreview>=(panel?.1:1/30)){lastPreview=t;preview(arena,orbitTime)}}
  else if(game.phase!=='end')playFrame(dt,elapsed,t);
  requestAnimationFrame(frame);
 }
 for(const m of maps){build(m);thumbnail(m)}
+ballotButtons();
 resize();layoutHUD();selectMap(0);setMode(0);select('levels',difficulty);readInvite();
 $('loading').hidden=true;lastFrame=now();frame();
 }
