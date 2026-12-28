@@ -1,10 +1,18 @@
-# Breachline — Arena Duel
+# Breachline V2 — Arena Duel
 
-[Play in your browser](https://sahilvuppala.github.io/breachline/) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
+[Play in your browser](https://sahilvuppala.github.io/breachline/) · [Play the V1.1 fallback](https://sahilvuppala.github.io/breachline/v1.1.html) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
 Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
 
-## V1.1 settings and patch notes
+## What's new in V2
+
+The new lighting, surfaces and scenery use the same cover, spawns, collision boxes and shot tests as V1.1. Operator armour, stride, grip and reload animations have changed. Impact fragments now share a rendering batch. The lobby shows the selected map, scoreboards highlight your row, and the HUD calls out a low magazine, critical health and the last ten seconds of timed rounds.
+
+**Settings → General → Reduce motion** defaults to the device preference until you save a visual preference. It stops the lobby orbit, camera bob, shake, movement zoom and snowfall. It also softens weapon movement and muzzle lighting. Aiming, recoil, manual inspection and gameplay timing are unchanged. Performance mode and Adaptive below 81% also skip snowfall.
+
+The [stable branch](https://github.com/sahilvuppala/breachline/tree/stable-v1.1) preserves the complete V1.1 release at `b27cfd5`. GitHub Pages also serves the original HTML as `v1.1.html`. Both versions share the same browser storage and unchanged multiplayer modules. Changing graphics or accent in the older version can reset V2's motion preference to the device default.
+
+## Settings and patch notes
 
 Open **Settings** from the lobby or pause menu. Use **General** for lobby colours, resolution, field of view and audio. **HUD** opens the layout tools, **Controls** covers input mode, both sensitivities and keybinds, and **Crosshair** shows a live preview. Existing settings stay in this browser.
 
@@ -48,10 +56,23 @@ The host chooses the arena before opening a room. All four maps also work in VS 
 
 | Map | Play area | Layout |
 | --- | --- | --- |
-| Killhouse | 26 × 30 | Close quarters in a warehouse |
-| Courtyard | 34 × 46 | Stone arches and open sightlines |
-| Frostline | 48 × 62 | Alpine satellite station with covered crossings and long flanks for 3v3 and 4v4 |
-| Neon Row | 32 × 38 | Rooftop night market with tight corners and a central ramen stall |
+| Killhouse | 26 × 30 | Training warehouse with steel gantries, amber service lines and skylights |
+| Courtyard | 34 × 46 | Hilltop stone arches, cypress trees and sunlit open lanes |
+| Frostline | 48 × 62 | Snowy alpine satellite station with radar domes, icy skybridges and long flanks |
+| Neon Row | 32 × 38 | Neon rooftop market with lanterns, backlit kitchens and a central ramen stall |
+
+## V2 rendering benchmark
+
+Headless Edge 159.0.4402.78 with SwiftShader, 800 × 450, device scale 1, identical Three.js 0.170.0 and default desktop anti-aliasing. Both builds rendered the same VS Bot spawn view with the rifle, HUD and bot present. After 12 warm-up frames, each run measured 72 animation frames with yaw following 0.35 × sin(frame × π / 12). Simulation was frozen to keep positioning and resolution identical at 100%. Draw counts include both world and weapon passes.
+
+| Map | V1.1 FPS | V2 FPS | Draw calls V1.1 → V2 | Triangles V1.1 → V2 |
+| --- | ---: | ---: | ---: | ---: |
+| Killhouse | 9.0 | 16.8 | 31 → 34 | 5,024 → 6,958 |
+| Courtyard | 10.5 | 19.7 | 22 → 25 | 5,048 → 9,802 |
+| Frostline | 10.6 | 16.7 | 32 → 36 | 19,380 → 18,556 |
+| Neon Row | 12.3 | 17.1 | 29 → 32 | 18,336 → 15,922 |
+
+The software renderer measures a controlled rendering workload. Live combat, hardware GPUs and phones can give different results. V2 trades a few more draws for cheaper surface lighting. Static decorations use a single mesh per map, solid light textures use small canvases, and the impact batch caps debris at 128 pieces. All new models, textures and icons are procedural or drawn in the game. No new asset downloads or runtime dependencies are required.
 
 ## Hosting choices
 

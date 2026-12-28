@@ -4,5 +4,6 @@
 - [x] Capture baseline on all four maps with the same fixed replay as V2.
 - [x] Refresh environment, baked lighting and scenery while retaining the layout data.
 - [x] Refine actors, motion, effects, interface and reduced motion.
-- [ ] Compare rendering and test modes, input, settings, networking and results.
-- [ ] Update notes and docs, fast-forward main, push and verify Pages.
+- [x] Compare rendering and test modes, input, settings, networking and results.
+- [x] Update notes, documentation and version. Preserve playable V1.1 on Pages.
+- [ ] Publish main and verify V2 and V1.1 on Pages.

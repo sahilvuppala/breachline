@@ -1,5 +1,12 @@
 # Breachline changelog
 
+## V2 · Arena visuals — 2026-12-29
+
+- **Arenas.** Follow the work lights through Killhouse, fight under the cypress trees in Courtyard, cross the snowy relay station on Frostline or flank the food stalls in Neon Row. Cover, spawns and routes stay the same.
+- **Weapons and players.** Operators wear layered armour. Look for hand movement on the shotgun pump and magazine changes, softer foot shadows and impact colours that vary by map.
+- **Interface.** The lobby, scoreboard and results have a new look. The HUD highlights low ammo, critical health and the last ten seconds of a round.
+- **Motion and graphics.** Settings → General → Reduce motion stops the lobby orbit, camera bob, shake and snowfall. Performance also skips snowfall. Your graphics mode, HUD layouts, bindings and finishes carry over.
+
 ## V1.1 · Settings and Patch Notes — 2026-12-28
 
 - **Settings.** Find General, HUD, Controls and Crosshair in one place. Your saved layouts, bindings and preferences carry over.
