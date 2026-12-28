@@ -91,10 +91,43 @@ button.on,button.on:hover:enabled{background:#bcff2814;color:var(--lime);border-
 .panel output,#finalScore{color:var(--lime);font-family:var(--mono)}
 .panel input{width:100%;accent-color:var(--lime);margin:12px 0;cursor:pointer}
 .panel input[type=checkbox]{width:22px;height:22px}
-#controls{width:min(804px,calc(100vw - 36px));padding:clamp(16px,3vh,30px);max-height:calc(100dvh - 36px);overflow:auto;scrollbar-color:#63707b #13191e}
-#controls h2{margin:0;font-size:42px}
-#controls header,#controls footer{display:flex;gap:14px;align-items:center;justify-content:space-between}
-#controls .tag{color:var(--lime);letter-spacing:.1em}
+#modal :is(#settings,#notes){display:flex;flex-direction:column;width:min(804px,calc(100vw - var(--sl) - var(--sr) - 24px));height:680px;padding:clamp(12px,3vw,26px);overflow:hidden}
+#modal #notes{max-width:650px}
+#notes header,#settings footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#settings h2,#notes h2{font-size:clamp(24px,5vh,36px);margin:0}
+#settings footer{padding-top:10px}
+#settings footer button{height:44px;margin:0}
+#settings .primary{margin-left:auto;min-width:110px}
+#settingsTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+#settingsTabs button{height:46px;padding:0;font-size:12px;background:#0a1017a8}
+#settingsTabs button.on,#settingsTabs button:hover{color:var(--lime);border-color:var(--lime);background:#222e33}
+#settingsBody,#releases{overflow:auto;overscroll-behavior:contain;scrollbar-color:#63707b #13191e;padding:6px;scrollbar-gutter:stable}
+#settingsBody{flex:1}
+#settingsBody>section:not(#controls){max-width:530px;margin:auto}
+#hudPrefs p,#releases li{line-height:1.55;color:#d3dce4}
+#releases{margin-top:12px;font-size:15px;user-select:text}
+#releases article{border-top:1px solid var(--line);padding:16px 0 8px}
+#releases h3{margin:0 0 6px;font-size:20px}
+#releases time{color:var(--lime);font:700 13px var(--mono)}
+#releases ul{padding-left:20px;margin:10px 0}
+#releases li{margin-bottom:8px}
+#releases li::marker{color:var(--lime)}
+#releases strong{color:white}
+@media(max-width:560px){
+ #settingsTabs{grid-template-columns:1fr .66fr 1.1fr 1.25fr;gap:3px}
+ #settingsTabs svg{display:none}
+ #settingsTabs button{font-size:clamp(10px,2.8vw,12px);letter-spacing:0}
+ #settings footer button{font-size:12px;padding:0 8px}
+ #settings #inputMode{max-width:60%}
+ #settings .tuning{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+ #settings .tuning label{font-size:12px;gap:4px;margin:5px 0}
+ #settingsBody{scrollbar-gutter:auto}
+}
+@media(max-height:440px){
+ #settings h2{display:none}
+ #settingsTabs{margin:0 0 5px}
+ #settings footer{padding-top:4px}
+}
 #controls #bindHint{margin:10px 0 18px;color:#d3dce4;font-size:14px;min-height:20px}
 #controls #bindHint.active{color:var(--lime)}
 #bindings{display:grid;grid-template-columns:1fr 1fr;gap:28px}
@@ -106,9 +139,7 @@ button.on,button.on:hover:enabled{background:#bcff2814;color:var(--lime);border-
 .bind button.empty{color:#aab7c1;border-style:dashed;border-bottom-width:1px}
 .bind button.listening,.bind button.listening:hover{color:#10151b;background:var(--lime);border-color:var(--lime)}
 #slideTip{margin:14px 0 18px;padding:10px 14px;font-size:14px;background:#c0ff320c;border-left:2px solid var(--lime);line-height:1.4}
-#controls footer button{height:43px}
-#controls .primary{width:165px}
-@media(max-width:720px){#bindings{grid-template-columns:1fr;gap:18px}#controls header .tag{display:none}#controls footer button{padding:0 8px;font-size:12px;width:50%}#bindings .bind{grid-template-columns:minmax(90px,1fr) repeat(2,minmax(65px,.74fr));gap:4px}#controls{width:calc(100vw - 22px);padding:13px}#modal{padding:10px}}
+@media(max-width:720px){#bindings{grid-template-columns:1fr;gap:18px}#bindings .bind{grid-template-columns:minmax(90px,1fr) repeat(2,minmax(65px,.74fr));gap:4px}}
 #pauseText,#finalScore,#readyText{margin:0 0 24px;color:#cbd3db}
 #finalScore{font-size:25px;color:var(--lime)}
 #hud{pointer-events:none;text-shadow:0 1px 5px #0009;font-weight:700}
@@ -205,13 +236,11 @@ body:not(.touch) #loadout{min-width:240px}
 .learning #leap:after{content:'Jump'}
 .learning #refill:after{content:'Reload'}
 .learning #stick:after{content:'Move / Sprint'}
-.touch #menu [data-open=controls],.touch #pause [data-open=controls],.touch #mouseSettings,body:not(.touch) #touchSettings,body:not(.touch) #touchGuide{display:none}
+body:not(.touch) #touchGuide{display:none}
 #touchGuide{padding:11px 14px;margin:0 0 18px;background:#081118ab;border-left:2px solid var(--lime);border-radius:3px;line-height:1.5;color:#dae0e8;font-size:14px;text-shadow:0 1px 4px #0009}
 #touchGuide strong{color:var(--lime);font-weight:700}
 #settings select,#hudTools select{font:700 14px Arial;color:white;background:#162029;border:1px solid #ffffff47;border-radius:4px;padding:6px}
 #touchSettings p{font-size:13px;color:#cbd3db;margin:0;line-height:1.5}
-.touch nav [data-edit] span{display:inline}
-.touch nav [data-edit]{width:auto;padding:0 13px}
 .touch h1,.touch .brand,.touch .arenaName,.touch h2{font-family:Arial,sans-serif;font-weight:1000;letter-spacing:-.04em}
 .touch .brand{font-weight:900;-webkit-text-stroke:0}
 .touch h1{font-size:clamp(44px,5.12vw,80px)}
@@ -221,7 +250,7 @@ body:not(.touch) #loadout{min-width:240px}
 .touch #maps{right:calc(var(--sr) + var(--pad))}
 .touch #setup{left:calc(var(--sl) + var(--pad))}
 @media(max-height:590px){
- #modal .panel:not(#controls){padding:16px 22px}
+ #modal .panel{padding:16px 22px}
  .panel h2{font-size:32px;margin:6px 0 11px}
  .panel>button,.panel .primary{margin-top:7px;height:40px}
  #pauseText,#finalScore,#readyText{margin-bottom:6px;font-size:14px}
@@ -233,7 +262,6 @@ body:not(.touch) #loadout{min-width:240px}
  .touch #menu nav,.touch #setup,.touch #maps{position:static;transform:none;max-width:100%;width:100%}
  .touch nav{gap:6px}
  .touch nav button{height:41px}
- .touch nav [data-edit]{gap:6px;padding:0 10px}
  .touch nav [data-open=settings]{width:41px;padding:0}
  .touch nav [data-open=settings] span{display:none}
  .touch .brand{font-size:clamp(15px,4.2vw,22px)}
@@ -265,7 +293,7 @@ body:not(.touch) #loadout{min-width:240px}
  .touch #maps .arenaName{font-size:clamp(11px,2vw,23px);margin:7px}
  .touch #levels svg{display:none}
 }
-@media(max-width:365px){.touch .brand svg,.touch nav [data-edit] svg{display:none}}
+@media(max-width:365px){.touch .brand svg{display:none}}
 @media(orientation:portrait) and (min-width:650px){
  .touch #menu{gap:4vh;padding-top:calc(var(--st) + 3vh)}
  .touch #menu main,.touch #menu #maps{max-width:540px}
@@ -561,9 +589,9 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 #locker header,#locker footer,#ballot header,#serverScreen header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #locker h2,#serverScreen h2{margin:0;font-size:36px}
 .closeKit{width:36px;height:36px;padding:0;font-size:20px}
-#locker .row{gap:6px;margin:14px 0}
-#locker .row button,#swatches button{font-size:13px;height:40px;padding:0 5px}
-#locker button.on,#candidates button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:#222e33}
+:is(#locker,#reticleKit) .row{gap:6px;margin:14px 0}
+:is(#locker,#reticleKit) .row button,#swatches button{font-size:13px;height:40px;padding:0 5px}
+:is(#locker,#reticleKit) button.on,#candidates button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:#222e33}
 #locker #wepChoice button{height:34px;font-size:12px}
 #showcase,#sightPreview{position:relative;border:1px solid #ffffff20;border-radius:4px;background:radial-gradient(ellipse,#44546688,#101720dd),repeating-linear-gradient(125deg,#ffffff08 0 1px,transparent 1px 12px)}
 #showcase{height:clamp(136px,25vh,218px)}
@@ -577,9 +605,9 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 #locker footer button{height:44px;font-size:14px}
 #sightPreview{height:104px;background:linear-gradient(90deg,#0004,transparent),var(--scene) center 60% /cover}
 .tuning{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:center}
-#locker label{margin:5px 0;font-size:14px}
-#locker input{margin:5px 0;touch-action:pan-y}
-#locker input[type=color]{width:44px;height:30px;border:0;background:transparent;padding:0}
+#reticleKit label{margin:5px 0;font-size:14px}
+#reticleKit input{margin:5px 0;touch-action:pan-y}
+#reticleKit input[type=color]{width:44px;height:30px;border:0;background:transparent;padding:0}
 #locker footer{margin-top:14px}
 #ballot{margin-bottom:14px}
 #ballot header{padding:8px 0;color:#fff}
@@ -606,11 +634,11 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 @media(max-width:550px),(max-height:550px){
  #sizes button,#sizes button:is(#ffaBtn,#tdmBtn){font-size:11px}
  #locker{padding:13px}
- #locker .row button,#swatches button{font-size:11px;letter-spacing:0}
+ :is(#locker,#reticleKit) .row button,#swatches button{font-size:11px;letter-spacing:0}
  #swatches button{gap:4px}
  #swatches i{width:18px}
  .tuning{column-gap:14px}
- #locker label{font-size:13px}
+ #reticleKit label{font-size:13px}
  #locker h2,#serverScreen h2,#ready h2{font-size:26px}
  #candidates{grid-template-columns:1fr 1fr}
  #candidates button{grid-template-columns:54px auto 24px;padding:0}
@@ -618,12 +646,10 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
  #finish{padding:14px}
  #finish h2{margin:5px 0}
  #ballot header{font-size:12px;letter-spacing:0}
- .touch nav [data-edit] span{display:none}
- .touch nav [data-edit]{width:40px;padding:0}
 }
 @media(max-width:375px){
  nav .brand svg{display:none}
- nav button,#menu nav [data-open=locker],#menu nav [data-open=settings],#menu nav [data-edit],nav .square{width:34px;padding:0}
+ nav button,#menu nav [data-open=locker],#menu nav [data-open=settings],nav .square{width:34px;padding:0}
  #swatches button{flex-direction:column;gap:2px;height:46px}
  #swatches i{height:12px;width:45px}
  #candidates button{grid-template-columns:32px auto 15px;font-size:11px}
@@ -631,7 +657,7 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 }
 @media(max-height:480px) and (orientation:landscape){
  #streak{top:26%}
- #locker .row{margin:8px 0}
+ :is(#locker,#reticleKit) .row{margin:8px 0}
  #showcase{height:135px}
  #turntable{width:100%}
 }
@@ -647,8 +673,7 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 <div class="brand"><svg viewBox="0 0 50 36"><path d="M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z" fill-rule="evenodd"/></svg>BREACHLINE</div>
 <button class="square" id="sound" aria-label="Mute audio"></button>
 <button data-open="locker" aria-label="Armory" title="Armory · Weapon skins and crosshair"><i data-i="scope"></i><span>Armory</span></button>
-<button data-edit aria-label="Edit HUD"><i data-i="hud"></i><span>HUD</span></button>
-<button data-open="controls" aria-label="Controls"><i data-i="keys"></i><span>Controls</span></button>
+<button data-open="notes" aria-label="Patch Notes" title="Patch Notes · V1.1"><i data-i="notes"></i><span>Patch Notes</span></button>
 <button data-open="settings" aria-label="Settings"><i data-i="gear"></i><span>Settings</span></button>
 </nav>
 <main id="setup">
@@ -750,15 +775,49 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 <button id="stopServer" hidden>Stop server</button>
 <p id="serverHint" role="status"></p>
 </div>
-<div id="pause" class="panel" hidden><div class="eyebrow">Breachline</div><h2 id="pauseTitle">Paused</h2><p id="pauseText"></p><button class="primary" id="resume">Click to resume<i data-i="go"></i></button><button data-open="locker">Armory</button><button data-edit>Edit HUD</button><button data-open="settings">Settings</button><button data-open="controls">Controls</button><button data-leave>Return to menu</button></div>
+<div id="pause" class="panel" hidden><div class="eyebrow">Breachline</div><h2 id="pauseTitle">Paused</h2><p id="pauseText"></p><button class="primary" id="resume">Click to resume<i data-i="go"></i></button><button data-open="locker">Armory</button><button data-edit>Edit HUD</button><button data-open="settings">Settings</button><button data-open="settings" data-tab="controls">Controls</button><button data-leave>Return to menu</button></div>
 <div id="locker" class="panel" role="dialog" aria-labelledby="lockerHead" hidden>
 <header><h2 id="lockerHead">Armory</h2><button data-close class="closeKit" aria-label="Close armory">✕</button></header>
-<div class="row" id="pages"><button>Weapon skins</button><button>Crosshair</button></div>
+<div class="row" id="pages"><button class="on" aria-pressed="true">Weapon skins</button><button data-open="settings" data-tab="reticleKit">Crosshair</button></div>
 <section id="finishKit">
 <div class="row" id="wepChoice"><button>Rifle</button><button>Shotgun</button><button>Sniper</button></div>
 <div id="showcase"><canvas id="turntable" aria-label="Drag to rotate the 3D weapon"></canvas>
 <div><b id="skinName"></b><span>Drag to rotate</span></div></div>
 <div id="swatches"></div>
+</section>
+<footer><button id="kitReset">Reset</button><button data-close class="primary">Done</button></footer>
+</div>
+
+<div id="settings" class="panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+<h2 id="settingsTitle">Settings</h2>
+<div id="settingsTabs" role="group" aria-label="Settings sections">
+<button aria-controls="general"><i data-i="gear"></i>General</button>
+<button aria-controls="hudPrefs"><i data-i="hud"></i>HUD</button>
+<button aria-controls="controls"><i data-i="keys"></i>Controls</button>
+<button aria-controls="reticleKit"><i data-i="scope"></i>Crosshair</button>
+</div>
+<div id="settingsBody">
+<section id="general">
+<div id="themeGroup"><div class="tag">Accent colour <b id="themeName"></b></div>
+<div id="palette" role="group" aria-label="Lobby theme"><button title="Custom" aria-label="Custom colour" id="swatch">+</button></div><input id="customAccent" aria-label="Custom accent" type="color" tabindex="-1"></div>
+<label>Graphics<select id="quality"><option value="auto">Adaptive</option><option value="fast">Performance</option><option value="full">Full resolution</option></select></label>
+<label for="fov">Field of view<output id="fovNum"></output></label><input id="fov" type="range" min="70" max="110">
+<label>Mute audio<input id="mute" type="checkbox"></label>
+</section>
+<section id="hudPrefs" hidden>
+<p>Drag readouts and touch controls to move them. Select an item to adjust its size and opacity.</p>
+<p>Each input mode has separate portrait and landscape layouts. Select Touch in Controls to edit touch buttons or swap sides.</p>
+<button data-edit><i data-i="hud"></i>Edit HUD</button>
+</section>
+<section id="controls" hidden>
+<label>Input mode<select id="inputMode"><option value="auto">Automatic</option><option value="touch">Touch</option><option value="mouse">Mouse &amp; keyboard</option></select></label>
+<div id="touchSettings"><label for="touchSense">Touch sensitivity<output id="touchValue"></output></label><input id="touchSense" type="range" min=".3" max="2.5" step=".05"><p>Tap to toggle aim or crouch. Push the stick to the edge to sprint. Tap crouch while sprinting to slide.</p></div>
+<div id="mouseSettings">
+<label for="sensitivity">Mouse sensitivity<output id="sensNum"></output></label><input id="sensitivity" type="range" min=".2" max="3" step=".05">
+</div>
+<p id="bindHint" role="status"></p>
+<div id="bindings"></div>
+<p id="slideTip"></p>
 </section>
 <section id="reticleKit" hidden>
 <div id="sightPreview"><canvas id="sample" width="320" height="104"></canvas></div>
@@ -773,26 +832,46 @@ button.primary:hover:enabled{background:color-mix(in srgb,var(--lime) 84%,white)
 <div><label for="gap">Gap<output></output></label><input type="range" min="0" max="14" id="gap"></div>
 <div><label for="alpha">Opacity<output></output></label><input type="range" min="20" max="100" step="5" id="alpha"></div>
 </div></section>
-<footer><button id="kitReset">Reset</button><button data-close class="primary">Done</button></footer>
 </div>
-
-<div id="settings" class="panel" hidden><div class="eyebrow">Preferences</div><h2>Settings</h2>
-<div id="themeGroup"><div class="tag">Accent colour <b id="themeName"></b></div>
-<div id="palette" role="group" aria-label="Lobby theme"><button title="Custom" aria-label="Custom colour" id="swatch">+</button></div><input id="customAccent" aria-label="Custom accent" type="color" tabindex="-1"></div>
-<label>Graphics<select id="quality"><option value="auto">Adaptive</option><option value="fast">Performance</option><option value="full">Full resolution</option></select></label>
-<label>Controls<select id="inputMode"><option value="auto">Automatic</option><option value="touch">Touch</option><option value="mouse">Mouse &amp; keyboard</option></select></label>
-<div id="touchSettings"><label for="touchSense">Touch sensitivity<output id="touchValue"></output></label><input id="touchSense" type="range" min=".3" max="2.5" step=".05"><p>Tap to toggle aim or crouch. Push the stick to the edge to sprint. Tap crouch while sprinting to slide.</p></div>
-<div id="mouseSettings">
-<label for="sensitivity">Mouse sensitivity<output id="sensNum"></output></label><input id="sensitivity" type="range" min=".2" max="3" step=".05">
+<footer><button id="resetBinds" hidden>Reset defaults</button><button id="resetSight" hidden>Reset crosshair</button><button class="primary" data-close>Done</button></footer>
 </div>
-<label for="fov">Field of view<output id="fovNum"></output></label><input id="fov" type="range" min="70" max="110">
-<button id="openSight"><i data-i="scope"></i>Crosshair</button><label>Mute audio<input id="mute" type="checkbox"></label><button class="primary" data-close>Done</button></div>
-<div id="controls" class="panel" role="dialog" aria-modal="true" aria-labelledby="controlsTitle" hidden>
-<header><h2 id="controlsTitle">Controls</h2><div class="tag">Keyboard &amp; mouse</div></header>
-<p id="bindHint" role="status"></p>
-<div id="bindings"></div>
-<p id="slideTip"></p>
-<footer><button id="resetBinds">Reset defaults</button><button class="primary" data-close>Done<i data-i="go"></i></button></footer>
+<div id="notes" class="panel" role="dialog" aria-modal="true" aria-labelledby="notesTitle" hidden>
+<header><h2 id="notesTitle">Patch Notes</h2><button data-close class="closeKit" aria-label="Close patch notes">✕</button></header>
+<div id="releases" tabindex="0">
+<!-- Add new releases above the first article. -->
+<article>
+<h3>V1.1 · Settings and Patch Notes</h3><time datetime="2026-12-28">28 December 2026</time>
+<ul>
+<li><strong>Settings.</strong> Find General, HUD, Controls and Crosshair in one place. Your saved layouts, bindings and preferences carry over.</li>
+<li><strong>Navigation.</strong> Open Patch Notes from the lobby. Switch tabs or choose Done during key assignment without binding that click.</li>
+</ul></article>
+<article>
+<h3>Team Deathmatch and Armory</h3><time datetime="2026-12-25">25 December 2026</time>
+<ul>
+<li><strong>Team Deathmatch.</strong> Race to 40 kills with three-second respawns. Keep a streak going for callouts and vote on the next map after an online match.</li>
+<li><strong>Armory.</strong> Pick weapon finishes, inspect your gun and fine-tune your crosshair with a live preview.</li>
+<li><strong>Hosting.</strong> Run a dedicated room on your device or play on a standalone server.</li>
+</ul></article>
+<article>
+<h3>Free for All and performance</h3><time datetime="2026-12-25">25 December 2026</time>
+<ul>
+<li><strong>Free for All.</strong> Up to eight players compete for 20 kills. Hold Tab or the chart button to check kills, deaths and assists (KDA).</li>
+<li><strong>Preferences.</strong> Choose a custom lobby colour and track FPS and online ping. Adaptive resolution adjusts to frame rate. Performance mode reduces 3D resolution while keeping the HUD sharp.</li>
+<li><strong>Online.</strong> Smaller, batched input updates reduce network traffic.</li>
+</ul></article>
+<article>
+<h3>New arenas and team play</h3><time datetime="2026-12-24">24 December 2026</time>
+<ul>
+<li><strong>Maps.</strong> Flank through Frostline’s alpine station or fight around the ramen stall in Neon Row’s rooftop market.</li>
+<li><strong>Teams.</strong> Play online up to 4v4. Use Medium bots to balance uneven sides or fill empty slots.</li>
+<li><strong>Phones and tablets.</strong> Play with touch controls. Move, resize and adjust the opacity of HUD items in portrait or landscape.</li>
+<li><strong>Movement.</strong> Sprint replaces dash. Crouch while sprinting to slide. Assign primary and alternate controls for your actions. Binding a left click won’t activate the button underneath.</li>
+</ul></article>
+<article>
+<h3>Original release</h3><time datetime="2026-12-23">23 December 2026</time>
+<ul><li>Challenge a bot or invite a friend to an online 1v1 on Killhouse or Courtyard. Win five rounds to take the match.</li></ul>
+</article>
+</div>
 </div>
 <div id="ready" class="panel" hidden>
  <header><div><div class="eyebrow" id="readyMap"></div><h2 id="lobbyTitle">Team lobby</h2></div><div class="roomBlock"><span class="minor">Room code</span><output id="room"></output></div></header>
@@ -825,6 +904,7 @@ const T=await import('three');
 const icons={
  bot:'<path d="M12 3v4M9 3h3M2 12v4m20-4v4M8 12v2m8-2v2m-6 3h4"/><rect x="5" y="7" width="14" height="13" rx="3"/>',
  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2m0-17a4 4 0 0 1 0 8m2 3q4 1 4 6"/>',
+ notes:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
  keys:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/>',
  gear:'<circle cx="12" cy="12" r="3.5"/><path d="M10 2h4l.6 2.5 2.1.9L19 4.1 21.9 7l-1.3 2.3.9 2.1 1.2.4v2.1l-2.5.7-1 2.1 1.2 2.1-2.9 2.5-2.3-1.4-1.6.6L13 22h-3l-.6-2.5-2.1-.9L5 20 2 17l1.4-2.3-.8-2.1-1.1-.4V10l2.5-.7.8-2L3.6 5.2l2.9-2.4 2.3 1.3.7-.4z"/>',
  sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
@@ -1878,7 +1958,7 @@ const paints=[
 ];
 const defaults={shape:0,ink:'#ffffff',length:8,gap:5,stroke:2,alpha:100,dot:true,bloom:true,outline:true};
 const kit={skins:[0,0,0],...defaults};
-let inspectTime=0,kitTab=0,currentGun=0;
+let inspectTime=0,currentGun=0;
 function cleanSkins(v){
  return [0,1,2].map(i=>Number.isInteger(v?.[i])&&v[i]>=0&&v[i]<6?v[i]:0);
 }
@@ -2074,7 +2154,7 @@ function remotePaint(a,i){
 }
 let studio=null,turn=0,pitch=0,dragSpin=null;
 function turntable(){
- if(panel!=='locker'||kitTab)return;
+ if(panel!=='locker')return;
  const canvas=$('turntable');
  if(!studio){
   const camera=new T.PerspectiveCamera(26,1,.01,10),scene=new T.Scene(),stage=group(scene);
@@ -2102,10 +2182,11 @@ $('turntable').onpointermove=e=>{
 };
 $('turntable').onlostpointercapture=()=>dragSpin=null;
 function displayKit(){
- select('pages',kitTab);select('wepChoice',currentGun);select('shapes',kit.shape);select('swatches',kit.skins[currentGun]);
- $('reticleKit').hidden=!kitTab;$('finishKit').hidden=!!kitTab;
- setText('skinName',paints[kit.skins[currentGun]][0]);
- if(!kitTab){turntable();return}
+ if(panel==='locker'){
+  select('wepChoice',currentGun);select('swatches',kit.skins[currentGun]);
+  setText('skinName',paints[kit.skins[currentGun]][0]);turntable();return;
+ }
+ select('shapes',kit.shape);
  for(const e of all('.tuning input')){
   const k=e.id;
   if(e.type==='checkbox')e.checked=kit[k];else e.value=kit[k];
@@ -2132,14 +2213,15 @@ for(const [i,[name,base,metal,mark]] of paints.entries()){
  s.style.background='linear-gradient(116deg,'+metal+' 28%,'+mark+' 28% 36%,'+base+' 36% 71%,'+metal+' 71% 76%,'+base+' 76%)';
  b.append(s,document.createTextNode(name));b.onclick=()=>{kit.skins[currentGun]=i;saveKit(true)};$('swatches').append(b);
 }
-for(const [key,fn] of [['pages',i=>{kitTab=i;displayKit()}],['wepChoice',i=>{currentGun=i;turn=pitch=0;displayKit()}],['shapes',i=>{kit.shape=i;saveKit()}]]){
+for(const [key,fn] of [['wepChoice',i=>{currentGun=i;turn=pitch=0;displayKit()}],['shapes',i=>{kit.shape=i;saveKit()}]]){
  [...$(key).children].forEach((b,i)=>b.onclick=()=>fn(i));
 }
 for(const el of all('.tuning input'))el.oninput=()=>{
  kit[el.id]=el.type==='range'?Number(el.value):el.type==='checkbox'?el.checked:el.value;saveKit();
 };
-$('kitReset').onclick=()=>{if(kitTab)Object.assign(kit,defaults);else kit.skins[currentGun]=0;saveKit(!kitTab)};
-addEventListener('resize',()=>{if(panel==='locker')displayKit()});
+$('kitReset').onclick=()=>{kit.skins[currentGun]=0;saveKit(true)};
+$('resetSight').onclick=()=>{Object.assign(kit,defaults);saveKit()};
+addEventListener('resize',()=>{if(panel==='locker'||(panel==='settings'&&!$('reticleKit').hidden))displayKit()});
 function inspect(){
  const p=me();if(!p||p.hp<=0||p.ads>.1||p.load||p.draw||p.sprinting||p.slide)return;
  inspectTime=inspectTime?0:2.6;
@@ -2595,7 +2677,9 @@ function chooseItem(id){
  chosen=id;displayChoice();
  $('hudTools').classList.toggle('lower',itemData(id).y<.5);
 }
+let editorFromSettings=false;
 function openEditor(){
+ editorFromSettings=panel==='settings';
  $('hud').classList.add('editPreview');
  release();captureSlot=null;
  $('menu').hidden=true;$('modal').hidden=true;$('hud').hidden=false;$('ping').hidden=false;
@@ -2632,7 +2716,7 @@ function leaveEditor(save=false){
 }
 function finishEditor(save){
  leaveEditor(save);
- if(!draft)showPanel(game?'pause':null);
+ showPanel(editorFromSettings?'settings':game?'pause':null,'hudPrefs');
 }
 for(const b of all('[data-edit]'))b.onclick=openEditor;
 $('hudCancel').onclick=()=>finishEditor(false);
@@ -3952,14 +4036,31 @@ addEventListener('pagehide',()=>{if(connected)send({type:'bye'});stopPeer()});
 
 // Single input binding set, a single animation loop, no per-match intervals.
 let panel='';
-function showPanel(name){
+const tabs=all('#settingsTabs button');
+function settingsTab(id){
+ captureSlot=null;
+ const index=tabs.findIndex(b=>b.getAttribute('aria-controls')===id);
+ select('settingsTabs',index);
+ for(const section of $('settingsBody').children)section.hidden=section.id!==id;
+ $('resetBinds').hidden=id!=='controls';
+ $('resetSight').hidden=id!=='reticleKit';
+ $('settingsBody').scrollTop=0;
+ if(id==='controls')refreshControls();
+ if(id==='reticleKit'){
+  $('sightPreview').style.setProperty('--scene',$('arenas').children[mapId].style.getPropertyValue('--bg'));
+  displayKit();
+ }
+ tabs[index].focus({preventScroll:true});
+}
+for(const b of tabs)b.onclick=()=>settingsTab(b.getAttribute('aria-controls'));
+function showPanel(name,tab='general'){
  if(draft)leaveEditor();
  captureSlot=null;
  panel=name||'';$('modal').hidden=!panel;
  for(const child of $('modal').children)child.hidden=child.id!==panel;
  $('menu').inert=!!panel;
- if(panel==='locker')$('sightPreview').style.setProperty('--scene',$('arenas').children[mapId].style.getPropertyValue('--bg'));
- if(panel==='controls'){refreshControls();$('controls').scrollTop=0;keySlots[0].button.focus({preventScroll:true})}
+ if(panel==='settings')settingsTab(tab);
+ if(panel==='notes'){$('releases').scrollTop=0;$('releases').focus()}
  if(panel==='locker'){currentGun=me()?.w||0;turn=pitch=0;$('locker').scrollTop=0;displayKit()}
 }
 function select(key,i){
@@ -4017,7 +4118,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){release();
 addEventListener('keydown',e=>{
  if(draft&&e.code==='Escape'){finishEditor(false);return}
  if(captureSlot){e.preventDefault();if(!e.repeat)assignBind(e.code);return}
- if(e.code==='Escape'&&['controls','settings','locker'].includes(panel)){showPanel(game?'pause':null);return}
+ if(e.code==='Escape'&&['notes','settings','locker'].includes(panel)){showPanel(game?'pause':null);return}
  pressInput(e.code,e);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
@@ -4035,6 +4136,9 @@ addEventListener('mousemove',e=>{
 });
 let bindingClick=false;
 addEventListener('mousedown',e=>{
+ if(captureSlot&&e.target.closest('#settingsTabs, #settings footer')){
+  captureSlot=null;bindingClick=false;refreshControls();return;
+ }
  if(touchMode&&!captureSlot)return;
  bindingClick=!!captureSlot;
  if(bindingClick){e.preventDefault();assignBind('Mouse'+e.button);return}
@@ -4044,7 +4148,7 @@ addEventListener('mouseup',e=>{keys.delete('Mouse'+e.button);if(bindingClick)e.p
 // A captured left click must not activate the button beneath the cursor.
 addEventListener('click',e=>{if(bindingClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();bindingClick=false}},true);
 addEventListener('auxclick',e=>{if(bindingClick||locked)e.preventDefault()});
-addEventListener('contextmenu',e=>{if(game||locked||panel==='controls'||draft)e.preventDefault()});
+addEventListener('contextmenu',e=>{if(game||locked||(panel==='settings'&&!$('controls').hidden)||draft)e.preventDefault()});
 function toMenu(){
  if(connected)send({type:'bye'});
  stopPeer();unlock();game=null;role='menu';local=0;players=[];bot=null;clearRound();
@@ -4055,8 +4159,7 @@ $('start').onclick=()=>{role='bot';begin();capture()};
 $('enter').onclick=vote;
 $('again').onclick=()=>{if(online()){if(hosting){nextArena();reopenRoom()}else if(manager())send({type:'reopen',id:game.id})}else{begin();capture()}};
 $('resume').onclick=capture;
-all('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open==='locker')kitTab=0;showPanel(b.dataset.open)});
-$('openSight').onclick=()=>{kitTab=1;showPanel('locker')};
+all('[data-open]').forEach(b=>b.onclick=()=>showPanel(b.dataset.open,b.dataset.tab));
 all('[data-close]').forEach(b=>b.onclick=()=>showPanel(game?'pause':null));
 all('[data-leave]').forEach(b=>b.onclick=toMenu);
 function playFrame(dt,elapsed,t){

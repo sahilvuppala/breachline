@@ -4,6 +4,12 @@
 
 Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
 
+## V1.1 settings and patch notes
+
+Open **Settings** from the lobby or pause menu. Use **General** for lobby colours, resolution, field of view and audio. **HUD** opens the layout tools, **Controls** covers input mode, both sensitivities and keybinds, and **Crosshair** shows a live preview. Existing settings stay in this browser.
+
+Choose **Patch Notes** in the lobby for the newest changes first, or read the [changelog](CHANGELOG.md). To add a release, prepend an article in `#releases` in `index.html` and update the changelog.
+
 ## Team Deathmatch
 
 Choose **Online → Team DM → Host match**. Select the team size in the room, pick sides, shuffle, or fill spots with Medium bots. The first team to **40 kills** wins. Friendly fire is off. Players respawn in three seconds with their last weapon and a brief shield that breaks when they shoot.
@@ -12,7 +18,7 @@ Choose **Online → Team DM → Host match**. Select the team size in the room, 
 
 Open **Armory** from the menu or while paused. Select a rifle, shotgun or sniper and choose a finish. Drag the 3D model to rotate it. Your finishes are visible to other players. Press **F** to inspect your weapon or tap the eye on touch devices. Shooting, aiming, sprinting and reloading interrupt inspection. You can change the key in Controls or move the eye in the HUD editor.
 
-**Armory → Crosshair** has a live preview. Choose a cross, dot, ring or T, then adjust colour, size, thickness, opacity, gap, centre dot, outline and movement spread. Settings save in this browser. Aiming keeps a centre point.
+**Armory → Crosshair** opens the same preview as **Settings → Crosshair**. Choose a cross, dot, ring or T, then adjust colour, size, thickness, opacity, gap, centre dot, outline and movement spread. Settings save in this browser. Aiming keeps a centre point.
 
 Get two or more kills without dying for streak callouts and audio cues. Five kills and subsequent multiples of five also show up for other players. Dying resets your streak.
 
@@ -32,7 +38,7 @@ Hold **Tab** or the **bar chart** touch button for kills, deaths and assists. Ea
 
 ## Colour and performance
 
-In **Settings**, pick a lobby accent or use **+** for a custom colour. Dark choices lighten for readability. Each browser remembers its own preferences. Friendly and enemy character colours stay consistent.
+In **Settings → General**, pick a lobby accent or use **+** for a custom colour. Dark choices lighten for readability. Each browser remembers its own preferences. Friendly and enemy character colours stay consistent.
 
 The HUD shows FPS and, when online, round-trip ping. The host shows the slowest connected guest. **Adaptive** adjusts 3D resolution when frame rates change. **Performance** lowers it to 70% in each dimension. **Full resolution** uses the normal device and pixel limits. These settings leave HUD text sharp. Network latency still depends on the host and each player's connection.
 
@@ -99,13 +105,13 @@ Open the game in landscape for the widest view. Portrait works too. Touch contro
 
 ## Customize the HUD
 
-Choose **HUD** on the main menu or **Edit HUD** while paused. Drag a control or readout, then adjust its size and opacity. The dropdown selects covered items. The arrow button moves the toolbar. **Swap sides** mirrors the touch controls for left-handed play.
+Choose **Settings → HUD → Edit HUD** in the lobby or **Edit HUD** while paused. Drag a control or readout, then adjust its size and opacity. The dropdown selects covered items. The arrow button moves the toolbar. **Swap sides** mirrors the touch controls for left-handed play.
 
 Choose **Save** to keep edits, **Cancel** to discard them, or **Reset** then **Save** to return to the default layout. Portrait, landscape, touch and desktop layouts are stored separately in this browser on this site.
 
 ## Keyboard and mouse
 
-Open **Controls** from the main menu or press **Esc** during a match and choose **Controls**. Select a primary or alternate slot, then press a key, click a mouse button or scroll the wheel. Changes save automatically in this browser for this site. Press **Esc** to cancel a change, **Backspace** to clear an alternate, or **Reset defaults** to restore the layout below.
+Open **Settings → Controls** from the lobby or press **Esc** during a match and choose **Controls**. Select a primary or alternate slot, then press a key, click a mouse button or scroll the wheel. Changes save automatically in this browser for this site. Press **Esc** to cancel a change, **Backspace** to clear an alternate, or **Reset defaults** to restore the layout below.
 
 | Action | Input |
 | --- | --- |
