@@ -2,10 +2,11 @@
 
 ## V2 · Arena visuals — 2026-12-29
 
-- **Arenas.** Follow the work lights through Killhouse, fight under the cypress trees in Courtyard, cross the snowy relay station on Frostline or flank the food stalls in Neon Row. Cover, spawns and routes stay the same.
-- **Weapons and players.** Operators wear layered armour. Look for hand movement on the shotgun pump and magazine changes, softer foot shadows and impact colours that vary by map.
-- **Interface.** The lobby, scoreboard and results have a new look. The HUD highlights low ammo, critical health and the last ten seconds of a round.
-- **Motion and graphics.** Settings → General → Reduce motion stops the lobby orbit, camera bob, shake and snowfall. Performance also skips snowfall. Your graphics mode, HUD layouts, bindings and finishes carry over.
+- **Arenas.** Killhouse has open steel trusses and ribbed containers. Courtyard has dressed stone arches and cobbled lanes. Frostline has glazed research buildings and tracked snow. Neon Row has lit kitchens and wet asphalt. The original routes, cover and spawn points are unchanged.
+- **Equipment.** Look for contoured armour, gloves that wrap around the weapon, new sight housings, moving magazines and a softer muzzle flash. Team colours, finishes and weapon timing carry over.
+- **Interface.** The V2 lobby, scoreboard and results include map previews and clearer team markings. The HUD highlights critical health, low ammunition and the final ten seconds of timed rounds.
+- **Graphics.** Full resolution shows surface relief and wet street reflections. Performance uses cheaper shading. Adaptive scales down effects when resolution falls. Settings → General → Lightweight shading reduces lighting cost without changing resolution.
+- **Motion.** Reduce motion stops the lobby orbit, camera bob, shake and snowfall. Your saved HUD layouts, bindings, crosshair and finishes carry over.
 
 ## V1.1 · Settings and Patch Notes — 2026-12-28
 

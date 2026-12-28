@@ -1,7 +1,7 @@
 // Standalone, single-process regional server. All rooms are private and in memory.
 // Run behind same-origin HTTPS for remote use. Localhost is the default.
 import http from 'node:http';
-import {readFileSync} from 'node:fs';
+import {readFile,readFileSync} from 'node:fs';
 import {randomInt} from 'node:crypto';
 import {WebSocketServer} from 'ws';
 import * as Three from 'three';
@@ -14,6 +14,14 @@ const host=process.env.HOST||'127.0.0.1',port=Number(process.env.PORT||8080);
 const app=http.createServer((req,res)=>{
  const path=req.url.split('?')[0];
  res.setHeader('Cache-Control','no-store');
+ if(path==='/visuals.js'||/^\/assets\/[a-z-]+\.webp$/.test(path)){
+  // Keep disk reads off the room's 60 Hz simulation loop.
+  readFile(new URL('.'+path,import.meta.url),(error,data)=>{
+   if(error){res.writeHead(404);res.end();return}
+   res.writeHead(200,{'Content-Type':path.endsWith('.js')?'text/javascript':'image/webp'});res.end(data);
+  });
+  return;
+ }
  if(path==='/health'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({region}));return}
  if(path==='/'||path==='/index.html'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return}
  res.writeHead(404);res.end();

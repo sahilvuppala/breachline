@@ -6,11 +6,15 @@ Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4**
 
 ## What's new in V2
 
-The new lighting, surfaces and scenery use the same cover, spawns, collision boxes and shot tests as V1.1. Operator armour, stride, grip and reload animations have changed. Impact fragments now share a rendering batch. The lobby shows the selected map, scoreboards highlight your row, and the HUD calls out a low magazine, critical health and the last ten seconds of timed rounds.
+The four arenas have new architectural meshes, scanned materials and panoramic skies. Sunlight filters through Killhouse’s steel trusses. Courtyard has cut stone arches, climbing plants and cobbled lanes. Snow, icicles and reflective glazing frame Frostline’s research station. Neon Row’s lanterns, kitchen windows and signs reflect in the wet market street.
+
+V2 keeps the same collision boxes, cover, spawn points, movement, shot tests and bot rules. Operators now have contoured armour, a visor, a jointed stride and distinct team markings. In first person, gloved hands follow the pump and magazine, with separate motion for inspection and reloading. The lobby previews each map. The scoreboard highlights your row, and the HUD flags critical health, low ammunition and the final ten seconds of timed rounds.
+
+**Settings → General → Lightweight shading** reduces surface lighting independently of resolution. It keeps the scanned colours, painted contact shadows, glass and floor shadows. It skips surface normal and roughness mapping, light halos, grille details and the mirrored street pass. Performance uses this cheaper shading automatically. So does Adaptive when its scale reaches 80% or less. The new checkbox defaults to off and is saved alongside the existing preferences.
 
 **Settings → General → Reduce motion** defaults to the device preference until you save a visual preference. It stops the lobby orbit, camera bob, shake, movement zoom and snowfall. It also softens weapon movement and muzzle lighting. Aiming, recoil, manual inspection and gameplay timing are unchanged. Performance mode and Adaptive below 81% also skip snowfall.
 
-The [stable branch](https://github.com/sahilvuppala/breachline/tree/stable-v1.1) preserves the complete V1.1 release at `b27cfd5`. GitHub Pages also serves the original HTML as `v1.1.html`. Both versions share the same browser storage and unchanged multiplayer modules. Changing graphics or accent in the older version can reset V2's motion preference to the device default.
+The [stable branch](https://github.com/sahilvuppala/breachline/tree/stable-v1.1) preserves the complete V1.1 release at `b27cfd5`. GitHub Pages also serves the original HTML as `v1.1.html`. Both versions share the same browser storage and unchanged multiplayer modules. Changing graphics or accent in the older version can reset V2’s motion and shading preferences. The initial V2 checkpoint is `eed4cde`. This graphics revision stays on V2.
 
 ## Settings and patch notes
 
@@ -56,23 +60,53 @@ The host chooses the arena before opening a room. All four maps also work in VS 
 
 | Map | Play area | Layout |
 | --- | --- | --- |
-| Killhouse | 26 × 30 | Training warehouse with steel gantries, amber service lines and skylights |
-| Courtyard | 34 × 46 | Hilltop stone arches, cypress trees and sunlit open lanes |
-| Frostline | 48 × 62 | Snowy alpine satellite station with radar domes, icy skybridges and long flanks |
-| Neon Row | 32 × 38 | Neon rooftop market with lanterns, backlit kitchens and a central ramen stall |
+| Killhouse | 26 × 30 | Training warehouse with steel gantries, ribbed freight containers and skylights |
+| Courtyard | 34 × 46 | Dressed stone arches, cypress trees and sunlit cobbles |
+| Frostline | 48 × 62 | Alpine research station with glass skybridges, tracked snow and long flanks |
+| Neon Row | 32 × 38 | Night market with lanterns, lit kitchens, wet asphalt and a central ramen stall |
 
 ## V2 rendering benchmark
 
-Headless Edge 159.0.4402.78 with SwiftShader, 800 × 450, device scale 1, identical Three.js 0.170.0 and default desktop anti-aliasing. Both builds rendered the same VS Bot spawn view with the rifle, HUD and bot present. After 12 warm-up frames, each run measured 72 animation frames with yaw following 0.35 × sin(frame × π / 12). Simulation was frozen to keep positioning and resolution identical at 100%. Draw counts include both world and weapon passes.
+All three builds ran in headless Edge 159.0.4402.78 with Three.js 0.170.0 and device scale 1. The initial V2 column uses `eed4cde`. Results show mean FPS with the rifle and HUD visible in a fixed VS Bot scene. The simulation was paused for repeatability. Desktop used Full resolution with anti-aliasing. The emulated touch viewport used Performance at 812 × 375 with the game’s 70% render scale and no multisampling. These are rendering measurements on one PC. Actual fights, thermal limits and physical phones will differ.
 
-| Map | V1.1 FPS | V2 FPS | Draw calls V1.1 → V2 | Triangles V1.1 → V2 |
-| --- | ---: | ---: | ---: | ---: |
-| Killhouse | 9.0 | 16.8 | 31 → 34 | 5,024 → 6,958 |
-| Courtyard | 10.5 | 19.7 | 22 → 25 | 5,048 → 9,802 |
-| Frostline | 10.6 | 16.7 | 32 → 36 | 19,380 → 18,556 |
-| Neon Row | 12.3 | 17.1 | 29 → 32 | 18,336 → 15,922 |
+### Intel UHD Graphics · Direct3D 11
 
-The software renderer measures a controlled rendering workload. Live combat, hardware GPUs and phones can give different results. V2 trades a few more draws for cheaper surface lighting. Static decorations use a single mesh per map, solid light textures use small canvases, and the impact batch caps debris at 128 pieces. All new models, textures and icons are procedural or drawn in the game. No new asset downloads or runtime dependencies are required.
+Desktop ran at 1280 × 720. Each map used 36 warm-up frames followed by 288 timed animation frames. A 144 Hz presentation limit caps these readings. Results at that limit cannot tell us how much GPU capacity remains. Counts include the arena, reflections where enabled and weapon passes. Arrows follow V1.1 → initial V2 → revised V2.
+
+| Map | Desktop V1.1 | Initial V2 | Revised | Touch V1.1 | Initial V2 | Revised | Desktop draws | Desktop triangles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Killhouse | 144.0 | 144.0 | 144.0 | 144.0 | 142.5 | 144.0 | 31 → 34 → 26 | 5,021 → 6,955 → 33,508 |
+| Courtyard | 143.5 | 144.0 | 144.0 | 144.0 | 144.0 | 144.0 | 22 → 25 → 26 | 5,048 → 9,802 → 31,984 |
+| Frostline | 144.0 | 144.0 | 144.0 | 144.0 | 144.0 | 144.0 | 32 → 36 → 34 | 19,380 → 18,556 → 46,536 |
+| Neon Row | 144.0 | 144.0 | 144.0 | 144.0 | 144.0 | 144.0 | 29 → 32 → 34 | 18,336 → 15,922 → 33,012 |
+
+### Full HD on Intel UHD Graphics
+
+At 1920 × 1080, the same Full run averaged 138.3 FPS in V1.1, 143.3 FPS in initial V2 and 135.2 FPS in revised V2. The last three columns show the 95th percentile of the frame interval in milliseconds. Lower intervals are better.
+
+| Map | V1.1 FPS | Initial V2 | Revised | V1.1 p95 | Initial V2 | Revised |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Killhouse | 121.3 | 143.0 | 122.0 | 14.0 | 7.1 | 14.0 |
+| Courtyard | 144.0 | 144.0 | 130.8 | 7.1 | 7.1 | 13.9 |
+| Frostline | 144.0 | 144.0 | 144.0 | 7.1 | 7.1 | 7.1 |
+| Neon Row | 144.0 | 142.0 | 144.0 | 7.1 | 7.2 | 7.1 |
+
+### SwiftShader · software rendering
+
+Desktop ran at 800 × 450. Each map used 12 warm-up frames and 48 measured frames. The extra Lightweight column uses revised V2 with Full resolution and Lightweight shading enabled.
+
+| Map | Desktop V1.1 | Initial V2 | Revised | Lightweight | Touch V1.1 | Initial V2 | Revised |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Killhouse | 10.4 | 20.8 | 11.2 | 19.1 | 23.3 | 41.4 | 43.5 |
+| Courtyard | 12.6 | 23.0 | 12.0 | 17.7 | 25.0 | 42.2 | 40.0 |
+| Frostline | 13.0 | 19.4 | 10.6 | 17.0 | 27.8 | 36.6 | 41.6 |
+| Neon Row | 14.6 | 19.4 | 12.2 | 20.0 | 28.2 | 36.6 | 43.2 |
+
+Full shading is substantially heavier on the CPU. The four-map mean went from 20.6 to 11.5 FPS. Lightweight shading recovered some of that cost at 18.5 FPS. With touch Performance selected, initial V2 averaged 39.2 FPS and revised V2 averaged 42.1 FPS. Use Performance if Full resolution is too slow.
+
+### Matched views
+
+The camera uses the same default field of view and standing eye height in each build. Starting positions are given as (x, z, yaw in radians). Killhouse uses (−3.30, 11.82, 0.09), Courtyard (0.48, 17.26, −0.42), Frostline (−2.05, 25.40, −0.24) and Neon Row (2.20, 15.80, 0.12). The timed pan adds 0.35 × sin(frame × π / 12) to yaw. Screenshots return to the starting angle. The HUD meter uses a rolling sample and can include time spent capturing screenshots.
 
 ## Hosting choices
 
@@ -156,7 +190,9 @@ Serve the repository root with a static HTTP server. With Python 3 installed, ru
 
 ## How it works
 
-The game runs from `index.html` without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs, so internet access is required. Canvas textures, geometry and Web Audio effects are generated at runtime. The maps use the same boxes for rendering, collision, hitscan shots and bot visibility.
+The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep `visuals.js`, `assets/`, `arena.js` and `match-worker.js` alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 local WebP files total about 3.26 MiB. No additional game libraries or paid services are required.
+
+The renderer uses indexed geometry batches, shared sign artwork, lower-detail distant operators, packed normal and roughness textures, cached soft shadows and contact darkening. Glass samples the sky. Neon Row reflects selected illuminated details in a 384 × 216 target when rich shading is active. Surface relief and metal highlights use Three.js standard materials. Collision, movement, bot visibility and shots still use the original layout data. Audio is synthesized with Web Audio.
 
 PeerJS handles WebRTC connections. The host validates shots, updates health and advances rounds. The guest predicts movement locally and reconciles with host snapshots. GitHub Pages serves the static game from the root of `main`.
 
