@@ -6,4 +6,4 @@
 - [x] Refine actors, motion, effects, interface and reduced motion.
 - [x] Compare rendering and test modes, input, settings, networking and results.
 - [x] Update notes, documentation and version. Preserve playable V1.1 on Pages.
-- [ ] Publish main and verify V2 and V1.1 on Pages.
+- [x] Publish main and verify V2 and V1.1 on Pages (9568c28).
