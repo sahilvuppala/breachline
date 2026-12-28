@@ -2333,11 +2333,17 @@ function assemble(root,key){
 function firearm(k,view,skin=0,show=false){
  const root=new T.Group(),sn=k===2,sg=k===1,len=[.66,.75,.94][k],color=skin?paints[skin][1]:sn?'#a9b3af':sg?'#b25125':'#748184';
  const [,base,body,mark,handle]=paints[skin];const gunmetal=skin?body:'#394550',grip=skin?handle:'#222b30',accent=skin?mark:'#c0ff32',edge=skin?base:'#637682';
+ const support=view?group(root):null;
  const box=(x,y,z,w,h,d,col)=>part(root,x,y,z,w,h,d,col);
  box(0,0,0,.112,.135,.39,gunmetal);box(0,.048,.02,.119,.064,.34,color);
  box(0,-.014,.193,.108,.124,.042,black);box(0,.01,.287,.093,.092,.17,grip);
  box(0,-.134,.06,.079,.17,.088,black).rotation.x=-.25;
- box(0,-.143,-.104,.081,sg?.08:.197,.108,gunmetal).rotation.x=.13;
+ const magazine=view&&!sg?group(root):root;
+ part(magazine,0,-.143,-.104,.081,sg?.08:.197,.108,gunmetal).rotation.x=.13;
+ if(view&&!sg){
+  part(magazine,0,-.237,-.116,.088,.022,.114,grip);
+  part(magazine,0,-.211,-.112,.084,.013,.109,accent);
+ }
  box(0,-.22,-.11,.084,.029,.12,black);
  box(0,.08,-.074,.085,.023,.492,black);
  barrel(root,0,.026,-(.18+len)*.5,.029,len-.18,black);
@@ -2381,7 +2387,7 @@ function firearm(k,view,skin=0,show=false){
   box(s*.065,.034,.043,.006,.015,.048,view||skin?accent:'#ff4757');
   box(s*.056,-.018,-.287,.011,.05,.23,grip);
  }
- if(skin){for(const side of [-1,1]){for(let j=0;j<4;j++)box(side*.061,.042,-.066+j*.032,.005,.083,.012,j===0?mark:body).rotation.x=-.56;box(side*.064,-.018,-.287,.005,.017,.206,mark);for(let j=0;j<3;j++)box(.042*side,-.154,-.135+.033*j,.006,.09,.014,j===1?mark:base).rotation.x=.13}for(let j=0;j<3;j++)barrel(root,0,.026,-len+.035*j,sn?.051:.039,.014,j?base:mark);}
+ if(skin){for(const side of [-1,1]){for(let j=0;j<4;j++)box(side*.061,.042,-.066+j*.032,.005,.083,.012,j===0?mark:body).rotation.x=-.56;box(side*.064,-.018,-.287,.005,.017,.206,mark);for(let j=0;j<3;j++)part(magazine,.042*side,-.154,-.135+.033*j,.006,.09,.014,j===1?mark:base).rotation.x=.13}for(let j=0;j<3;j++)barrel(root,0,.026,-len+.035*j,sn?.051:.039,.014,j?base:mark);}
  let pump=null;
  if(view||show){
   if(sg){
@@ -2398,17 +2404,30 @@ function firearm(k,view,skin=0,show=false){
   box(0,.047,.198,.075,.014,.009,black);box(0,.047,.204,.039,.008,.004,'!#caff50');
   for(const z of [-.16,-.016,.154])box(-.057,.001,z,.009,.016,.016,edge);
   box(-.061,-.016,-.112,.011,.024,.082,black);
-  const glove='#30383a',fabric='#505a55';
+  // Machined edges, rear sight markers and a recessed bolt track.
+  box(-.056,.067,.006,.009,.009,.283,edge);
+  box(-.064,.017,-.049,.009,.018,.113,black);
+  box(-.069,.017,-.078,.012,.012,.042,edge);
+  for(const side of [-1,1]){
+   box(side*.047,.028,.215,.009,.061,.005,edge);
+   if(!sg&&!sn)box(side*.037,.116,.035,.007,.01,.004,'!'+accent);
+  }
+  const glove='#354350',fabric='#455569';
   if(view)for(const s of [-1,1]){
+   const limb=s<0?support:root;
+   const box=(x,y,z,w,h,d,col)=>part(limb,x,y,z,w,h,d,col);
    const hand=s===1?vec(.017,-.138,.074):vec(-.034,-.085,-.324);
    const wrist=hand.clone().add(vec(s*.072,-.055,.108)),elbow=wrist.clone().add(vec(s*.22,-.17,.34));
-   link(root,wrist,elbow,.148,.137,fabric);
-   link(root,wrist.clone().lerp(elbow,.05),wrist.clone().lerp(elbow,.26),.156,.15,black);
-   link(root,wrist.clone().lerp(elbow,.18),wrist.clone().lerp(elbow,.21),.158,.151,view?accent:ivory);
-   link(root,hand,wrist,.13,.124,glove);
+   link(limb,wrist,elbow,.148,.137,fabric);
+   link(limb,wrist.clone().lerp(elbow,.05),wrist.clone().lerp(elbow,.26),.156,.15,black);
+   link(limb,wrist.clone().lerp(elbow,.18),wrist.clone().lerp(elbow,.21),.158,.151,view?accent:ivory);
+   link(limb,hand,wrist,.13,.124,glove);
    box(hand.x,hand.y,hand.z,.135,.108,.119,black);
    for(let j=0;j<4;j++)box(hand.x+s*.05,hand.y+.044,hand.z+.04-.028*j,.06,.068,.024,glove).rotation.z=s*.32;
-   link(root,hand.clone().add(vec(-.055,.029,.061)),hand.clone().add(vec(-.048,.075,-.029)),.047,.045,grip);
+   link(limb,hand.clone().add(vec(-.055,.029,.061)),hand.clone().add(vec(-.048,.075,-.029)),.047,.045,grip);
+   for(const [a,b] of [[.3,.34],[.38,.4],[.61,.67]])
+    link(limb,wrist.clone().lerp(elbow,a),wrist.clone().lerp(elbow,b),.153,.146,glove);
+   box(hand.x+s*.065,hand.y+.018,hand.z,.026,.083,.107,edge).rotation.z=s*.28;
   }
  }
  const tip=group(root,0,.026,-len-.03);
@@ -2416,7 +2435,7 @@ function firearm(k,view,skin=0,show=false){
  for(let i=0;i<5;i++){const petal=part(flash,0,0,-.065,.022,.028,.24,i?'!#ffbd43':'!#ffffee');petal.rotation.set(Math.sin(i*2.5)*.57,Math.cos(i*2.5)*.57,i)}
  flash.visible=false;
  assemble(root,(view?'view':show?'show':'remote')+k+'-'+skin);
- return {skin,root,flash,tip,pump};
+ return {skin,root,flash,tip,pump,magazine,support};
 }
 const handguns=guns.map((_,i)=>firearm(i,true,kit.skins[i])),view=group(weaponsScene),fireLight=new T.PointLight(0xffac52,0,2);
 for(const g of handguns)view.add(g.root);
@@ -2519,6 +2538,11 @@ function inspect(){
 }
 
 const shieldMesh=new T.SphereGeometry(1,14,9),shieldPaint=new T.MeshBasicMaterial({color:0x60ddff,transparent:true,opacity:.22,depthWrite:false});
+const contact=surface(64,64,(c,r)=>{
+ const g=c.createRadialGradient(32,32,3,32,32,32);
+ g.addColorStop(0,'#03091bdb');g.addColorStop(.5,'#04081c79');g.addColorStop(1,'#00000000');r(0,0,64,64,g);
+});
+const shadowFoot=new T.PlaneGeometry(1.22,1.04),footPaint=new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false});
 function soldier(ally=false){
  const root=new T.Group(),torso=group(root),helmet=group(torso,0,.68,0),arms=group(torso,0,.4,0);
  const red=ally?'#bcff32':'#ff4757',dark='#222938';
@@ -2537,6 +2561,21 @@ function soldier(ally=false){
  part(helmet,0,0,0,.365,.372,.35,black);part(helmet,0,.093,.004,.412,.2,.39,red);
  part(helmet,0,.051,-.2,.421,.055,.071,gunmetal);
  part(helmet,0,-.006,-.18,.34,.083,.03,ally?'!#c0ff32':'!#ff3649');part(helmet,0,.011,-.199,.298,.025,.009,'!#ffdbbe');
+ // Keep the visor and shoulders saturated against cool terrain.
+ part(helmet,0,.162,.015,.29,.084,.365,gunmetal);
+ part(helmet,0,.204,0,.098,.009,.31,red);
+ part(helmet,0,.078,.208,.28,.042,.02,'!'+red);
+ part(torso,0,.206,.303,.34,.165,.055,dark);
+ for(const s of [-1,1]){
+  part(helmet,s*.175,-.076,-.123,.074,.095,.158,gunmetal).rotation.x=.31;
+  part(helmet,s*.213,.03,.016,.052,.067,.145,red);
+  part(helmet,s*.18,-.002,-.178,.055,.075,.057,black).rotation.y=-s*.58;
+  part(torso,.177*s,.365,-.227,.082,.255,.064,edge).rotation.z=-s*.23;
+  part(torso,.174*s,.437,-.263,.081,.04,.017,red);
+  part(torso,.242*s,.281,.206,.072,.24,.152,gunmetal);
+  part(arms,.4*s,-.017,-.016,.044,.099,.186,gunmetal);
+  part(arms,.424*s,-.012,-.016,.01,.035,.119,red);
+ }
  const legs=[];
  for(const s of [-1,1]){
   part(helmet,.2*s,-.017,0,.061,.17,.136,gunmetal);
@@ -2549,12 +2588,15 @@ function soldier(ally=false){
   part(thigh,0,-.215,0,.229,.43,.253,gunmetal);part(thigh,s*.106,-.216,0,.057,.162,.23,dark);
   part(thigh,0,-.289,0,.237,.043,.259,red);
   part(knee,0,-.185,0,.203,.405,.215,dark);part(knee,0,-.048,-.09,.197,.173,.12,black);
+  part(thigh,s*.116,-.174,0,.064,.06,.242,grip);
+  part(knee,0,-.043,-.146,.154,.125,.036,edge).rotation.x=.21;
+  part(knee,0,-.273,0,.212,.062,.222,black);
   part(knee,0,-.388,-.048,.221,.147,.335,black);legs.push({thigh,knee,s});
  }
  assemble(root,ally?'ally':'foe');
  const models=guns.map((_,i)=>firearm(i,false));
  for(const g of models){arms.add(g.root);g.root.position.set(.045,.01,-.355);g.root.scale.setScalar(.93)}
- const blob=new T.Mesh(new T.CircleGeometry(.48,24),new T.MeshBasicMaterial({color:0x08111c,transparent:true,opacity:.36,depthWrite:false}));
+ const blob=new T.Mesh(shadowFoot,footPaint);
  blob.rotation.x=-pi/2;root.add(blob);
  const shield=new T.Mesh(shieldMesh,shieldPaint);root.add(shield);shield.visible=false;
  return {root,torso,arms,helmet,legs,models,blob,shield};
@@ -2572,7 +2614,15 @@ function drawSoldier(dt,q,actor,viewer){
  torso.position.y=.97-.55*p.c;arms.rotation.x=p.pitch;helmet.rotation.x=p.pitch*.65;
  blob.visible=q.ground;blob.position.y=.012;
  const gait=Math.min(1,Math.hypot(q.vx,q.vz)*.22)*(1+.26*q.runBlend);
+ const stride=q.ground?gait*(1-q.slideBlend):0;
+ const strafe=clamp((q.vx*Math.cos(p.yaw)-q.vz*Math.sin(p.yaw))/SPRINT,-1,1);
+ torso.position.y+=.025*stride*Math.cos(2*q.walk);
+ torso.rotation.set(-.085*q.runBlend+.13*q.slideBlend,.105*stride*Math.sin(q.walk),-.105*strafe);
+ arms.rotation.y=-torso.rotation.y;
+ arms.rotation.x+=.024*stride*Math.cos(q.walk*2)+actor.flash*1.5-.46*Math.sin(pi*q.load/guns[q.w].reload);
+ helmet.rotation.y=-torso.rotation.y*.8;
  for(const {s,thigh,knee} of legs){
+  thigh.rotation.z=s*.066+strafe*.32*s*Math.sin(q.walk);
   thigh.position.y=.907-.444*p.c;thigh.rotation.x=1.03*p.c+s*(q.ground?Math.sin(q.walk)*gait*.52:.39);
   knee.rotation.x=-1.97*p.c-(q.ground?.34*Math.max(0,-s*Math.cos(q.walk))*gait:.6);
   thigh.rotation.x=mix(thigh.rotation.x,s>0?1.52:1.76,q.slideBlend);
@@ -2582,14 +2632,31 @@ function drawSoldier(dt,q,actor,viewer){
 }
 function drawGun(p,dt){
  const a=p.ads,h=1-a,k=p.w,g=handguns[k],speed=Math.min(1,Math.hypot(p.vx,p.vz)*.17);
- const dip=Math.sin(pi*clamp(p.load/guns[k].reload,0,1)),bob=p.ground?speed*(1-p.slideBlend)*(1+.38*p.runBlend):0;
- const dx=Math.sin(p.walk)*.015*bob,dy=Math.cos(p.walk*2)*.011*bob+Math.sin(clock*2.7)*.003;
+ const reload=clamp(p.load/guns[k].reload,0,1),dip=Math.sin(pi*reload),bob=!reducedMotion&&p.ground?speed*(1-p.slideBlend)*(1+.38*p.runBlend):0;
+ const dx=Math.sin(p.walk)*.015*bob,dy=Math.cos(p.walk*2)*.011*bob+(reducedMotion?0:Math.sin(clock*2.7)*.003);
+ // Move the support arm with the pump and follow the magazine through the reload.
+ const reach=reducedMotion?0:Math.sin(pi*reload)**3;
+ if(g.magazine!==g.root){
+  g.magazine.position.y=-.17*reach;
+  g.magazine.rotation.z=-.14*reach;
+ }
+ g.support.position.set(.018*reach,-.17*reach,.207*reach);
  if(g.pump)g.pump.position.z=-.389+.104*Math.sin(pi*clamp((.51-p.cd)/.24,0,1));
+ if(g.pump)g.support.position.z+=g.pump.position.z+.389;
  const cycle=k===2?Math.sin(pi*clamp((.74-p.cd)/.45,0,1)):0;
  view.position.set((.224+dx)*h-.076*dip,mix(-.22+dy,k===1?-.132:-.133,a)-.195*dip-.17*p.draw/.22+kick*.012,-.52+kick*.071+.08*dip);
  view.rotation.set(kick*.115-.52*dip-.38*p.draw,.043*h+.61*dip,-.048*h-.14*p.c*h-.63*dip+dx-.17*cycle);
  view.rotation.z-=h*(.09*p.runBlend+.19*p.slideBlend);
  view.position.y-=h*(.025*p.runBlend+.018*p.slideBlend);
+ if(!reducedMotion){
+  const lateral=clamp((p.vx*Math.cos(p.yaw)-p.vz*Math.sin(p.yaw))/SPRINT,-1,1);
+  view.rotation.z+=h*(lateral*.061+Math.sin(p.walk)*.034*bob);
+  view.rotation.x+=h*clamp(p.vy*.008,-.068,.052);
+  view.position.x+=h*(.034*p.runBlend-.023*lateral);
+  view.position.z+=h*(.025*Math.sin(2*p.walk)*bob+.036*p.runBlend);
+ }else{
+  view.rotation.z*=.35;view.rotation.x*=.55;
+ }
  if(inspectTime>0){
   if(p!==me()||p.load||p.sprinting||p.draw||p.slide||p.ads>.08||flash>0){inspectTime=0}
   else{
@@ -2601,7 +2668,8 @@ function drawGun(p,dt){
  }
  for(let i=0;i<3;i++)handguns[i].root.visible=i===k;
  g.flash.visible=flash>0;g.flash.rotation.z=rand()*6;
- fireLight.intensity=flash>0?2.4:0;fireLight.position.set(.17*h,-.13,-.91);
+ softbox.color.setHex([0xffecd0,0xffe0b8,0xd9efff,0xffa7ce][arena.id]);
+ fireLight.intensity=flash>0?(reducedMotion?.55:2.4):0;fireLight.position.set(.17*h,-.13,-.91);
  kick=approach(kick,0,16,dt);
 }
 function soundAt(p,n,v=1){
@@ -2622,6 +2690,7 @@ function effect(pos,color,life,size,velocity=null,end=null,glow=false){
  arena.scene.add(obj);effects.push({obj,life,ttl:life,velocity});
 }
 function updateEffects(dt){
+ updateChips(dt);
  for(let i=effects.length-1;i>=0;i--){
   const e=effects[i],o=e.obj;
   if((e.ttl-=dt)<=0){o.removeFromParent();if(effectPool.length<160)effectPool.push(o);else o.material.dispose();effects[i]=effects.at(-1);effects.pop();continue}
@@ -2629,13 +2698,46 @@ function updateEffects(dt){
   if(e.velocity){o.position.addScaledVector(e.velocity,dt);e.velocity.y-=9*dt}
  }
 }
+// Recycle a fixed set of impact chips, even for simultaneous shotgun blasts.
+const chipLimit=128,chips=[],chipPose=new T.Object3D(),chipColor=new T.Color();
+const fragments=new T.InstancedMesh(cube,new T.MeshBasicMaterial(),chipLimit);
+fragments.frustumCulled=false;fragments.count=0;
+fragments.instanceMatrix.setUsage(T.DynamicDrawUsage);
+function updateChips(dt){
+ let count=0;
+ for(const f of chips){
+  if((f.left-=dt)<=0)continue;
+  const size=f.width*Math.min(1,2*f.left/f.life);
+  f.pos.addScaledVector(f.v,dt);f.v.y-=11*dt;
+  chipPose.position.copy(f.pos);
+  chipPose.quaternion.setFromUnitVectors(chipAxis,chipDirection.copy(f.v).normalize());
+  chipPose.scale.set(size,size,size*f.stretch);
+  chipPose.updateMatrix();fragments.setMatrixAt(count,chipPose.matrix);
+  fragments.setColorAt(count++,chipColor.setHex(f.color));
+ }
+ fragments.count=count;
+ if(count){
+  fragments.instanceMatrix.needsUpdate=fragments.instanceColor.needsUpdate=true;
+  if(fragments.parent!==arena.scene)arena.scene.add(fragments);
+ }else if(fragments.parent)fragments.removeFromParent();
+}
+const chipAxis=vec(0,0,1),chipDirection=vec();
 function sparks(end,from,body,wall){
  const back=from.clone().sub(end).normalize();
  if(!body&&wall)effect(end.clone().addScaledVector(back,.01),0x151c23,3.8,.039);
  if(!body&&!wall)return;
- for(let i=0;i<(body?9:4);i++){
-  const v=vec(rand()-.5,rand()-.22,rand()-.5).multiplyScalar(4).addScaledVector(back,rand()*2.6);
-  effect(end,body?(i%2?0xff3348:0xff9971):(i%2?0xffb631:0xfff1ba),.12+rand()*.18,.012+rand()*.022,v);
+ const shades=body?[0xff3348,0xff9971]:[[0xffbb44,0xfff2ab],[0xd29f67,0xffdfaf],[0x8eceed,0xfaffff],[0x49e8ff,0xffbe76]][arena.id];
+ const n=reducedMotion?2:quality==='fast'?4:body?8:6;
+ for(let i=0;i<n;i++){
+  let f=chips.find(f=>f.left<=0);
+  if(!f){
+   if(chips.length===chipLimit)break;
+   chips.push(f={pos:vec(),v:vec()});
+  }
+  f.pos.copy(end).addScaledVector(back,.024);
+  f.v.set(rand()-.5,rand()-.19,rand()-.5).multiplyScalar(4).addScaledVector(back,rand()*2.4);
+  f.color=shades[i%2];f.life=f.left=reducedMotion?.085:.12+rand()*.16;
+  f.width=.013+rand()*.019;f.stretch=body||arena.id===1?1.75:2+rand()*4;
  }
 }
 
