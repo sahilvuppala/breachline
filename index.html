@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Breachline V2.3 — Arena Duel</title>
+<title>Breachline V2.4 — Arena Duel</title>
 <meta name="description" content="Play Team Deathmatch, Free for All or 1v1, 2v2, 3v3 and 4v4 online or practice against a bot across four maps including Frostline and Neon Row. Play on a phone, tablet or computer with a custom HUD.">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -10 58 58'%3E%3Crect x='-4' y='-10' width='58' height='58' rx='9' fill='%2310151b'/%3E%3Cpath fill='%23c0ff32' d='M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z'/%3E%3C/svg%3E">
@@ -90,6 +90,8 @@ button.on,button.on:hover:enabled{background:#bcff2814;color:var(--lime);border-
 .panel label{margin-top:20px}
 .panel output,#finalScore{color:var(--lime);font-family:var(--mono)}
 .panel input{width:100%;accent-color:var(--lime);margin:12px 0;cursor:pointer}
+#fullscreen{min-width:72px;width:auto;margin:0;padding:6px 14px}
+#fullscreen[aria-checked=true]{background:var(--lime);color:#101820}
 .panel input[type=checkbox]{width:22px;height:22px}
 #modal :is(#settings,#notes){display:flex;flex-direction:column;width:min(804px,calc(100cqw - var(--sl) - var(--sr) - 24px));height:680px;padding:clamp(12px,3cqw,26px);overflow:hidden}
 #modal #notes{max-width:650px}
@@ -895,10 +897,10 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 <canvas id="world"></canvas>
 <div id="menu" class="screen">
 <nav>
-<div class="brand"><svg viewBox="0 0 50 36"><path d="M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z" fill-rule="evenodd"/></svg>BREACHLINE<small>V2.3</small></div>
+<div class="brand"><svg viewBox="0 0 50 36"><path d="M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z" fill-rule="evenodd"/></svg>BREACHLINE<small>V2.4</small></div>
 <button class="square" id="sound" aria-label="Mute audio"></button>
 <button data-open="locker" aria-label="Armory" title="Armory · Weapon skins and crosshair"><i data-i="scope"></i><span>Armory</span></button>
-<button data-open="notes" aria-label="Patch Notes" title="Patch Notes · V2.3"><i data-i="notes"></i><span>Patch Notes</span></button>
+<button data-open="notes" aria-label="Patch Notes" title="Patch Notes · V2.4"><i data-i="notes"></i><span>Patch Notes</span></button>
 <button data-open="settings" aria-label="Settings"><i data-i="gear"></i><span>Settings</span></button>
 </nav>
 <main id="setup">
@@ -1028,6 +1030,8 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 </div>
 <div id="settingsBody">
 <section id="general">
+<label for="fullscreen">Fullscreen<button id="fullscreen" role="switch" aria-label="Fullscreen" aria-checked="false" aria-describedby="screenHint">Off</button></label>
+<small id="screenHint" role="status"></small>
 <div id="themeGroup"><div class="tag">Accent colour <b id="themeName"></b></div>
 <div id="palette" role="group" aria-label="Lobby theme"><button title="Custom" aria-label="Custom colour" id="swatch">+</button></div><input id="customAccent" aria-label="Custom accent" type="color" tabindex="-1"></div>
 <label for="fov">Field of view<output id="fovNum"></output></label><input id="fov" type="range" min="70" max="110">
@@ -1094,6 +1098,8 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 <header><h2 id="notesTitle">Patch Notes</h2><button data-close class="closeKit" aria-label="Close patch notes">✕</button></header>
 <div id="releases" tabindex="0">
 <article>
+<h3>V2.4 · Fullscreen</h3>
+<ul><li>Open Settings → General in the lobby or a paused match to turn fullscreen on or off on supported devices. Press Esc to exit. Your match and settings carry over.</li></ul>
 <h3>V2.3 · Directional sprint</h3>
 <ul>
 <li>Sprint boosts forward movement only. Strafing and backing up stay at walking speed. Moving diagonally boosts only the forward part, so running straight ahead is fastest.</li>
@@ -1181,7 +1187,7 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 <div id="finish" class="panel" hidden><div class="eyebrow"><i data-i="trophy"></i>Match result</div><h2 id="result"></h2><div id="finalScore"></div>
 <div id="finalStats"></div><section id="ballot" hidden><header>Vote for the next map <small id="voted"></small></header><div id="candidates"></div></section><button id="again" class="primary">Rematch</button><button data-leave>Return to menu</button></div>
 </div>
-<div id="loading" class="screen" role="status">BREACHLINE V2.3  /  LOADING ARENA…</div>
+<div id="loading" class="screen" role="status">BREACHLINE V2.4  /  LOADING ARENA…</div>
 <script type="module">
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 async function boot(){
@@ -3008,7 +3014,7 @@ const held=id=>binds[id].some(code=>keys.has(code));
 function pressInput(code,e){
  if(!locked||!game||frozen||game.phase==='end')return;
  const slot=byCode.get(code);if(!slot)return;
- e.preventDefault();if(e.repeat||keys.has(code))return;
+ if(code!=='Escape')e.preventDefault();if(e.repeat||keys.has(code))return;
  const id=slot.id;
  if(id==='pause'){unlock();return}
  if(id==='inspect'){inspect();return}
@@ -3314,6 +3320,31 @@ function queueResize(){
   if(panel==='locker'||(panel==='settings'&&!$('reticleKit').hidden))displayKit();
  });
 }
+// Fullscreen belongs to the browser and is never restored from preferences.
+const screenSwitch=$('fullscreen'),rootScreen=document.documentElement;
+const webkitScreen=!rootScreen.requestFullscreen && !!rootScreen.webkitRequestFullscreen;
+const screenActive=()=>!!(webkitScreen?document.webkitFullscreenElement:document.fullscreenElement);
+function syncScreen(failed=false){
+ const active=screenActive();
+ const supported=webkitScreen?document.webkitFullscreenEnabled&&document.webkitExitFullscreen:
+  document.fullscreenEnabled&&rootScreen.requestFullscreen&&document.exitFullscreen;
+ screenSwitch.disabled=!active&&!supported;
+ screenSwitch.textContent=active?'On':'Off';
+ screenSwitch.setAttribute('aria-checked',String(active));
+ $('screenHint').textContent=screenSwitch.disabled?'Fullscreen is unavailable in this browser.':
+  failed?'Fullscreen could not change. Try again or use browser controls.':active?'Press Esc or switch off to exit.':'';
+}
+async function toggleScreen(){
+ try{
+  if(screenActive())await (webkitScreen?document.webkitExitFullscreen():document.exitFullscreen());
+  else await (webkitScreen?rootScreen.webkitRequestFullscreen():rootScreen.requestFullscreen());
+  syncScreen();
+ }catch{syncScreen(true)}
+}
+screenSwitch.onclick=toggleScreen;
+document.addEventListener(webkitScreen?'webkitfullscreenchange':'fullscreenchange',()=>{syncScreen();queueResize()});
+document.addEventListener(webkitScreen?'webkitfullscreenerror':'fullscreenerror',()=>syncScreen(true));
+syncScreen();
 addEventListener('resize',queueResize);
 window.visualViewport?.addEventListener('resize',queueResize);
 screen.orientation?.addEventListener('change',queueResize);
@@ -4612,8 +4643,13 @@ document.addEventListener('pointerlockerror',lockError);
 addEventListener('blur',()=>{release();if(locked)unlock()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){release();if(locked)unlock()}});
 addEventListener('keydown',e=>{
+ // Browsers may consume Esc themselves or deliver it to the page.
+ if(e.code==='Escape'&&screenActive()){
+  if(!e.repeat)toggleScreen();
+  return;
+ }
  if(draft&&e.code==='Escape'){finishEditor(false);return}
- if(captureSlot){e.preventDefault();if(!e.repeat)assignBind(e.code);return}
+ if(captureSlot){if(e.code!=='Escape')e.preventDefault();if(!e.repeat)assignBind(e.code);return}
  if(e.code==='Escape'&&['notes','settings','locker'].includes(panel)){showPanel(game?'pause':null);return}
  pressInput(e.code,e);
 });

@@ -1,8 +1,12 @@
-# Breachline V2.3 — Arena Duel
+# Breachline V2.4 — Arena Duel
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Play the V1.1 fallback](https://sahilvuppala.github.io/breachline/v1.1.html) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
 Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## V2.4 fullscreen
+
+Use Settings → General → Fullscreen in the lobby or pause menu. Switch it off or press Esc to exit. Availability depends on browser support and permissions.
 
 ## V2.3 directional sprint
 

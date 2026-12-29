@@ -1,5 +1,10 @@
 # Breachline changelog
 
+## V2.4 · Fullscreen
+
+- Added an optional Fullscreen On/Off switch under Settings → General in the lobby and pause menu. It follows browser exits, including Esc, and explains when fullscreen is unavailable.
+- Reuse the existing viewport and HUD layout updates on fullscreen changes. V2.3 sprint behavior is unchanged.
+
 ## V2.3 · Directional sprint
 
 - Fixed keyboard, touch and online sprinting. Backpedaling and strafing stay at walking speed. Forward diagonals boost only the forward component and stay below straight sprint speed.
