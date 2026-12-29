@@ -250,13 +250,13 @@ function resolveWalls(p,oldX,oldZ){
 }
 function move(p,u,dt,sound){
  const play=(n,v=1)=>{if(sound)soundAt(p,n,v)};
- let x=u.x*Math.cos(p.yaw)-u.f*Math.sin(p.yaw),z=-u.x*Math.sin(p.yaw)-u.f*Math.cos(p.yaw),l=Math.hypot(x,z);
- if(l>1){x/=l;z/=l}
+ // Normalize before scaling so only the forward component earns the bonus.
+ const l=Math.hypot(u.x,u.f),scale=Math.max(1,l),side=u.x/scale,forward=u.f/scale;
  if(p.ground)p.coyote=.1;else p.coyote=Math.max(0,p.coyote-dt);
  if(u.j&&p.coyote>0){p.vy=8.16;p.ground=false;p.coyote=0;play('jump')}
  // Start only on a new crouch press with ground speed from a real sprint.
  // The host and prediction replay this same transition from the previous tick.
- const running=!!u.sprint&&l>.05,velocity=Math.hypot(p.vx,p.vz);
+ const running=(u.sprint&&forward>.05)||!!u.dodge,velocity=Math.hypot(p.vx,p.vz);
  if(!p.ground)p.slide=0;
  if(p.ground&&p.sprinting&&running&&u.c&&!p.crouchHeld){
   const boost=Math.min(SPRINT+2,velocity+2)/velocity;
@@ -272,8 +272,11 @@ function move(p,u,dt,sound){
   const friction=Math.max(0,1-10*dt/Math.max(.01,Math.hypot(p.vx,p.vz)));
   p.vx*=friction;p.vz*=friction;
  }else{
-  const speed=(run?SPRINT:WALK)*(1-.49*p.c)*(1-.29*p.ads),grip=p.ground?(l?22:27):6;
-  p.vx=approach(p.vx,x*speed,grip,dt);p.vz=approach(p.vz,z*speed,grip,dt);
+  const speed=(1-.49*p.c)*(1-.29*p.ads),grip=p.ground?(l?22:27):6;
+  // Only AI generates dodge commands. Network inputs cannot request one.
+  const x=side*(run&&u.dodge?SPRINT:WALK),f=forward*(run?SPRINT:WALK);
+  const sin=Math.sin(p.yaw),cos=Math.cos(p.yaw);
+  p.vx=approach(p.vx,(x*cos-f*sin)*speed,grip,dt);p.vz=approach(p.vz,(-x*sin-f*cos)*speed,grip,dt);
  }
  const oldX=p.x,oldZ=p.z,was=p.ground,n=Math.ceil(dt/.009),step=dt/n;
  for(let i=0;i<n;i++){
@@ -399,7 +402,7 @@ function think(p,q,dt,a=bot,level=difficulty){
   const gap=[8,3,15][p.w];
   u.f=clamp((d-gap)*.24,-.65,.87);u.x=a.side*k.pace*.77;u.c=a.duck?1:0;
   if(!lane(p,{x:p.x+Math.cos(p.yaw)*u.x*1.5,z:p.z-Math.sin(p.yaw)*u.x*1.5})){u.x*=-1;a.side*=-1}
-  if(state==='DODGE'){u.sprint=true;u.f=0;u.x=a.side;u.c=+(a.dodge<.15);u.ads=0}
+  if(state==='DODGE'){u.dodge=true;u.f=0;u.x=a.side;u.c=+(a.dodge<.15);u.ads=0}
   else if(!p.slide&&!a.jump&&rand()<dt*(.12+.08*level)){u.j=true;a.jump=2.6}
  }
  a.lastX=p.x;a.lastZ=p.z;

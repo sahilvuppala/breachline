@@ -1,5 +1,10 @@
 # Breachline changelog
 
+## V2.3 · Directional sprint
+
+- Fixed keyboard, touch and online sprinting. Backpedaling and strafing stay at walking speed. Forward diagonals boost only the forward component and stay below straight sprint speed.
+- Grounded forward sprints still lead into slides. Bot dodges retain their original speed.
+
 ## V2.2 · Combat feedback and signature finishes
 
 - Added non-graphic operator defeat poses, a first-person weapon drop and clean rig resets.

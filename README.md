@@ -1,8 +1,12 @@
-# Breachline V2.2 — Arena Duel
+# Breachline V2.3 — Arena Duel
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Play the V1.1 fallback](https://sahilvuppala.github.io/breachline/v1.1.html) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
 Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## V2.3 directional sprint
+
+Sprint boosts only the forward component of movement on keyboard and touch. See the [validation report](V2.3-validation.md) and [V2.2 checkpoint](https://github.com/sahilvuppala/breachline/commit/c2f7951).
 
 ## V2.2 combat feedback
 
@@ -184,7 +188,7 @@ Open the game in landscape for the widest view. Portrait works too. Touch contro
 
 | Action | Touch input |
 | --- | --- |
-| Move and sprint | Drag the left stick. Push it to the edge to sprint. |
+| Move and sprint | Drag the left stick. Push it forward to the edge to sprint. |
 | Look and shoot | Swipe in open space to look. Hold either bullet button to fire and drag it to adjust your aim. |
 | Aim or scope | Tap the crosshair to toggle. |
 | Crouch or slide | Tap the crouching player to toggle crouch. Tap it while sprinting to slide. Hold through the slide to stay low until release. |
@@ -211,7 +215,7 @@ Open **Settings → Controls** from the lobby or press **Esc** during a match an
 | Rifle, shotgun, sniper | 1, 2, 3 or mouse wheel |
 | Reload | R |
 | Jump | Space |
-| Sprint | Hold either Shift key while moving |
+| Sprint | Hold either Shift key while moving forward |
 | Crouch | Hold C |
 | Slide | Press C while sprinting on the ground |
 | Scoreboard | Hold Tab |

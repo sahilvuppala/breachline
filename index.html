@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Breachline V2.2 — Arena Duel</title>
+<title>Breachline V2.3 — Arena Duel</title>
 <meta name="description" content="Play Team Deathmatch, Free for All or 1v1, 2v2, 3v3 and 4v4 online or practice against a bot across four maps including Frostline and Neon Row. Play on a phone, tablet or computer with a custom HUD.">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -10 58 58'%3E%3Crect x='-4' y='-10' width='58' height='58' rx='9' fill='%2310151b'/%3E%3Cpath fill='%23c0ff32' d='M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z'/%3E%3C/svg%3E">
@@ -895,10 +895,10 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 <canvas id="world"></canvas>
 <div id="menu" class="screen">
 <nav>
-<div class="brand"><svg viewBox="0 0 50 36"><path d="M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z" fill-rule="evenodd"/></svg>BREACHLINE<small>V2.2</small></div>
+<div class="brand"><svg viewBox="0 0 50 36"><path d="M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z" fill-rule="evenodd"/></svg>BREACHLINE<small>V2.3</small></div>
 <button class="square" id="sound" aria-label="Mute audio"></button>
 <button data-open="locker" aria-label="Armory" title="Armory · Weapon skins and crosshair"><i data-i="scope"></i><span>Armory</span></button>
-<button data-open="notes" aria-label="Patch Notes" title="Patch Notes · V2.2"><i data-i="notes"></i><span>Patch Notes</span></button>
+<button data-open="notes" aria-label="Patch Notes" title="Patch Notes · V2.3"><i data-i="notes"></i><span>Patch Notes</span></button>
 <button data-open="settings" aria-label="Settings"><i data-i="gear"></i><span>Settings</span></button>
 </nav>
 <main id="setup">
@@ -929,7 +929,7 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 </section>
 </main>
 <section id="maps">
-<div id="touchGuide"><strong>Push the stick</strong> to sprint. Tap crouch to slide.<br><strong>Swipe to look</strong> or drag fire to aim while shooting.</div>
+<div id="touchGuide"><strong>Push the stick forward</strong> to sprint. Tap crouch to slide.<br><strong>Swipe to look</strong> or drag fire to aim while shooting.</div>
 <div id="mapCaption" aria-live="polite"><span></span><b></b></div>
 <div class="label"><i data-i="map"></i>Select Map</div>
 <div id="arenas"><button><span class="mark"><i data-i="check"></i></span><span class="arenaName">Killhouse</span><span class="mapSize">Compact</span></button>
@@ -951,7 +951,7 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 <span class="minor" id="motion"></span><div class="track" id="pace"><b id="speedBar"></b></div></aside>
 <aside id="loadout"><svg id="weaponIcon" viewBox="0 0 100 36"><path id="silhouette"/></svg><span class="big" id="ammo"></span><span id="max"></span><div id="weapon" class="tag"></div></aside>
 <div id="touchDeck" class="screen" aria-label="Touch controls" hidden>
- <button id="stick" aria-label="Move, push to the edge to sprint"><i data-i="fast"></i><b></b></button>
+ <button id="stick" aria-label="Move, push forward to the edge to sprint"><i data-i="fast"></i><b></b></button>
  <button id="shoot" aria-label="Fire and drag to aim"><i data-i="fire"></i></button>
  <button id="offFire" aria-label="Left fire"><i data-i="fire"></i></button>
  <button id="scopeBtn" aria-label="Toggle aim" aria-pressed="false"><i data-i="scope"></i></button>
@@ -1066,7 +1066,7 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 </section>
 <section id="controls" hidden>
 <label>Input mode<select id="inputMode"><option value="auto">Automatic</option><option value="touch">Touch</option><option value="mouse">Mouse &amp; keyboard</option></select></label>
-<div id="touchSettings"><label for="touchSense">Touch sensitivity<output id="touchValue"></output></label><input id="touchSense" type="range" min=".3" max="2.5" step=".05"><p>Tap to toggle aim or crouch. Push the stick to the edge to sprint. Tap crouch while sprinting to slide.</p></div>
+<div id="touchSettings"><label for="touchSense">Touch sensitivity<output id="touchValue"></output></label><input id="touchSense" type="range" min=".3" max="2.5" step=".05"><p>Tap to toggle aim or crouch. Push the stick forward to the edge to sprint. Tap crouch while sprinting to slide.</p></div>
 <div id="mouseSettings">
 <label for="sensitivity">Mouse sensitivity<output id="sensNum"></output></label><input id="sensitivity" type="range" min=".2" max="3" step=".05">
 </div>
@@ -1093,6 +1093,12 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 <div id="notes" class="panel" role="dialog" aria-modal="true" aria-labelledby="notesTitle" hidden>
 <header><h2 id="notesTitle">Patch Notes</h2><button data-close class="closeKit" aria-label="Close patch notes">✕</button></header>
 <div id="releases" tabindex="0">
+<article>
+<h3>V2.3 · Directional sprint</h3>
+<ul>
+<li>Sprint boosts forward movement only. Strafing and backing up stay at walking speed. Moving diagonally boosts only the forward part, so running straight ahead is fastest.</li>
+</ul>
+</article>
 <article>
 <h3>V2.2 · Signature finishes</h3>
 <ul>
@@ -1175,7 +1181,7 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 <div id="finish" class="panel" hidden><div class="eyebrow"><i data-i="trophy"></i>Match result</div><h2 id="result"></h2><div id="finalScore"></div>
 <div id="finalStats"></div><section id="ballot" hidden><header>Vote for the next map <small id="voted"></small></header><div id="candidates"></div></section><button id="again" class="primary">Rematch</button><button data-leave>Return to menu</button></div>
 </div>
-<div id="loading" class="screen" role="status">BREACHLINE V2.2  /  LOADING ARENA…</div>
+<div id="loading" class="screen" role="status">BREACHLINE V2.3  /  LOADING ARENA…</div>
 <script type="module">
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 async function boot(){
@@ -1812,13 +1818,13 @@ function resolveWalls(p,oldX,oldZ){
 }
 function move(p,u,dt,sound){
  const play=(n,v=1)=>{if(sound)soundAt(p,n,v)};
- let x=u.x*Math.cos(p.yaw)-u.f*Math.sin(p.yaw),z=-u.x*Math.sin(p.yaw)-u.f*Math.cos(p.yaw),l=Math.hypot(x,z);
- if(l>1){x/=l;z/=l}
+ // Normalize before scaling so only the forward component earns the bonus.
+ const l=Math.hypot(u.x,u.f),scale=Math.max(1,l),side=u.x/scale,forward=u.f/scale;
  if(p.ground)p.coyote=.1;else p.coyote=Math.max(0,p.coyote-dt);
  if(u.j&&p.coyote>0){p.vy=8.16;p.ground=false;p.coyote=0;play('jump')}
  // Start only on a new crouch press with ground speed from a real sprint.
  // The host and prediction replay this same transition from the previous tick.
- const running=!!u.sprint&&l>.05,velocity=Math.hypot(p.vx,p.vz);
+ const running=(u.sprint&&forward>.05)||!!u.dodge,velocity=Math.hypot(p.vx,p.vz);
  if(!p.ground)p.slide=0;
  if(p.ground&&p.sprinting&&running&&u.c&&!p.crouchHeld){
   const boost=Math.min(SPRINT+2,velocity+2)/velocity;
@@ -1834,8 +1840,11 @@ function move(p,u,dt,sound){
   const friction=Math.max(0,1-10*dt/Math.max(.01,Math.hypot(p.vx,p.vz)));
   p.vx*=friction;p.vz*=friction;
  }else{
-  const speed=(run?SPRINT:WALK)*(1-.49*p.c)*(1-.29*p.ads),grip=p.ground?(l?22:27):6;
-  p.vx=approach(p.vx,x*speed,grip,dt);p.vz=approach(p.vz,z*speed,grip,dt);
+  const speed=(1-.49*p.c)*(1-.29*p.ads),grip=p.ground?(l?22:27):6;
+  // Only AI generates dodge commands. Network inputs cannot request one.
+  const x=side*(run&&u.dodge?SPRINT:WALK),f=forward*(run?SPRINT:WALK);
+  const sin=Math.sin(p.yaw),cos=Math.cos(p.yaw);
+  p.vx=approach(p.vx,(x*cos-f*sin)*speed,grip,dt);p.vz=approach(p.vz,(-x*sin-f*cos)*speed,grip,dt);
  }
  const oldX=p.x,oldZ=p.z,was=p.ground,n=Math.ceil(dt/.009),step=dt/n;
  for(let i=0;i<n;i++){
@@ -1961,7 +1970,7 @@ function think(p,q,dt,a=bot,level=difficulty){
   const gap=[8,3,15][p.w];
   u.f=clamp((d-gap)*.24,-.65,.87);u.x=a.side*k.pace*.77;u.c=a.duck?1:0;
   if(!lane(p,{x:p.x+Math.cos(p.yaw)*u.x*1.5,z:p.z-Math.sin(p.yaw)*u.x*1.5})){u.x*=-1;a.side*=-1}
-  if(state==='DODGE'){u.sprint=true;u.f=0;u.x=a.side;u.c=+(a.dodge<.15);u.ads=0}
+  if(state==='DODGE'){u.dodge=true;u.f=0;u.x=a.side;u.c=+(a.dodge<.15);u.ads=0}
   else if(!p.slide&&!a.jump&&rand()<dt*(.12+.08*level)){u.j=true;a.jump=2.6}
  }
  a.lastX=p.x;a.lastZ=p.z;
@@ -2970,7 +2979,7 @@ function refreshControls(message=''){
  const prompt=target?'Press a key or mouse button for '+labels[target.id]+'. Esc cancels.'+(target.index?' Backspace clears.':''):'Select a slot, then press a key or mouse button. Move the mouse to look.';
  setText('bindHint',message||prompt);
  $('bindHint').classList.toggle('active',!!(target||message));
- setText('slideTip','Hold '+primary('sprint')+' while moving to sprint. Press '+primary('crouch')+' during a sprint to slide. Keep holding '+primary('crouch')+' to stay low.');
+ setText('slideTip','Hold '+primary('sprint')+' while moving forward to sprint. Press '+primary('crouch')+' during a sprint to slide. Keep holding '+primary('crouch')+' to stay low.');
 }
 function saveBinds(message){
  captureSlot=null;release();
@@ -3235,7 +3244,7 @@ function moveStick(f,e){
  const dx=e.clientX-f.cx,dy=e.clientY-f.cy,d=Math.hypot(dx,dy),r=f.r;
  const reach=Math.min(1,d/r),v=clamp((reach-.12)/.61,0,1)/Math.max(d,.001);
  pad.x=dx*v;pad.f=-dy*v;
- pad.run=reach>(pad.run?.74:.92);
+ pad.run=pad.f>.05&&reach>(pad.run?.74:.92);
  $('stick').classList.toggle('armed',pad.run);
  const k=Math.min(1,r/Math.max(d,.001));
  $('stick').lastElementChild.style.transform='translate('+dx*k+'px,'+dy*k+'px)';
@@ -3320,6 +3329,7 @@ function localCommand(){
  const u={yaw:look,pitch:tilt,x:clamp(down('right')-down('left')+(enabled?pad.x:0),-1,1),f:clamp(down('forward')-down('back')+(enabled?pad.f:0),-1,1),
   c:+(enabled&&(held('crouch')||taps.has('crouch')||pad.low||[...fingers.values()].some(f=>f.sliding))),sprint:!!down('sprint')||enabled&&pad.run,j:enabled&&taps.has('jump'),
   fire:enabled&&(taps.has('fire')||held('fire')||touching('shoot')||touching('offFire')),r:enabled&&taps.has('reload'),ads:+(locked&&(held('aim')||pad.ads)),w:selection,stamp:lastStamp};
+ u.sprint=u.sprint&&u.f>.05;
  taps.clear();return u;
 }
 // Match slots stay fixed until everyone returns to the lobby, even when a
