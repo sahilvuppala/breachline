@@ -20,6 +20,8 @@
 
 Textures were resampled and compressed to WebP. Steel uses a neutral tint for painted finishes. The -nr maps pack the OpenGL tangent normal X/Y and roughness into RGB. Panoramas were tone mapped from HDR.
 
+The four preview-*.webp files are 430 × 250 captures of the V2 in-game map card cameras, rendered locally with full shading.
+
 ## Original work and dependencies
 
 Breachline generates the architectural meshes, material assignments, glass, foliage, lanterns, signs, supporting props, guns, armour, hands, impact effects and animation in code. No external game models, logos, fonts, sounds or character packs are included. Emblems and stall illustrations are original. System typefaces are drawn by the browser.

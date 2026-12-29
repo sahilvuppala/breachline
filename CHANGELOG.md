@@ -1,5 +1,13 @@
 # Breachline changelog
 
+## V2.1 · Graphics and stability
+
+- Added a Graphics tab with saved presets, individual quality options, render scale, adaptive resolution, a frame limiter and an optional FPS and frame-time meter.
+- Reused one shadow target, combined Frostline dish geometry, reduced sky triangles and reused unchanged HUD artwork. Saved previews replace four blocking startup renders.
+- Added safe display-segment sizing, released interrupted gestures on resize and restored cached shadows after WebGL recovery.
+- Bounded effect and input queues, ignored stale snapshots, corrected disconnect handling on the results screen and kept the HUD hidden if an online match ends in the editor.
+- Preserved the four V2 layouts and gameplay rules. See [validation](V2.1-validation.md) for performance and limitations.
+
 ## V2 · Arena visuals — 2026-12-29
 
 - **Arenas.** Killhouse has open steel trusses and ribbed containers. Courtyard has dressed stone arches and cobbled lanes. Frostline has glazed research buildings and tracked snow. Neon Row has lit kitchens and wet asphalt. The original routes, cover and spawn points are unchanged.

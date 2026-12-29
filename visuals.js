@@ -50,12 +50,38 @@ export async function createVisuals(T,renderer,coarse){
    c.restore();
   }
  });
+ // Keep the original decoded sources so changes never compound downsampling.
+ const sources=new Map(Object.values(tex).map(t=>[t,t.image]));
+ sources.set(graphics,graphics.image);
+ const built=[],albedo=new Set(scans.map(k=>tex[k]));
+ let textureQuality;
+ function configure(settings){
+  if(textureQuality!==settings.texture){
+   textureQuality=settings.texture;
+   const factor={Low:4,Medium:2,High:1,Ultra:1}[textureQuality];
+   for(const [map,source] of sources){
+    const aniso=albedo.has(map)?
+     Math.min(renderer.capabilities.getMaxAnisotropy(),{Low:1,Medium:2,High:coarse?2:4,Ultra:8}[textureQuality]):1;
+    if(factor===1&&map.image===source&&map.anisotropy===aniso)continue;
+    map.dispose();
+    if(factor===1)map.image=source;
+    else{
+     const el=document.createElement('canvas');
+     el.width=source.width/factor;el.height=source.height/factor;
+     el.getContext('2d').drawImage(source,0,0,el.width,el.height);
+     map.image=el;
+    }
+    map.anisotropy=aniso;map.needsUpdate=true;
+   }
+  }
+  for(const m of built)m.configure(settings);
+ }
  function build(m){
   const id=m.id,cold=id===2,night=id===3,court=id===1;
   let seed=90215+id;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const scene=new T.Scene(),sky=tex[cold?'alps':night?'city':'cloud'];
-  const dome=new T.SphereGeometry(112,64,32);
+  const dome=new T.SphereGeometry(112,48,24);
   if(night||cold){
    const uv=dome.attributes.uv;
    for(let i=0;i<uv.count;i++){
@@ -74,7 +100,7 @@ export async function createVisuals(T,renderer,coarse){
   const span=[22,30,41,26][id];
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.15,far:110});
   sun.castShadow=true;sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
-  sun.shadow.mapSize.setScalar(coarse?1024:2048);sun.shadow.bias=-.00017;sun.shadow.normalBias=.024;
+  sun.shadow.bias=-.00017;sun.shadow.normalBias=.024;
   const hemi=new T.HemisphereLight([0xc9e1ff,0xc8dfff,0xbdd9ff,0x99bfff][id],[0xb5a78f,0xd9b99b,0xd3e0eb,0xff859c][id],[1.62,1.77,1.84,1.36][id]);
   const bounce=new T.DirectionalLight(night?0xff678a:0xb4dfff,night?1.24:.48);
   bounce.position.set(-5,4,-9);scene.add(sun,hemi,bounce);
@@ -692,6 +718,7 @@ export async function createVisuals(T,renderer,coarse){
     }
    }
   });
+  const reflectionStrength={value:1};
   const refl=night?new T.WebGLRenderTarget(384,216):null;
   const mirrored=new T.Scene();
   mirrored.scale.y=-1;
@@ -714,7 +741,7 @@ export async function createVisuals(T,renderer,coarse){
    // Retain the real shadow map for the ground and reflections for glazing.
    if(!full&&!floor&&!glass){
     const mat=new T.MeshBasicMaterial(params);
-    mat.customProgramCacheKey=()=> 'vertex-lit-'+id;
+    mat.customProgramCacheKey=()=> 'vertex-lit';
     mat.onBeforeCompile=s=>{
      s.uniforms.sunDir={value:sun.position.clone().normalize()};
      s.uniforms.sunTint={value:sun.color.clone().multiplyScalar(sun.intensity/PI)};
@@ -729,12 +756,14 @@ export async function createVisuals(T,renderer,coarse){
    }
    const mat=full?new T.MeshStandardMaterial({...params,metalness:glass?.47:metal?.32:.03,roughness:glass?.17:1}):new T.MeshLambertMaterial(params);
    if(full&&!glass)mat.normalMap=tex[key+'-nr'];
-   mat.customProgramCacheKey=()=>key+'-'+full+'-'+id+'-'+floor;
+   // Only shader source changes need distinct programs. Lights, textures and
+   // uniforms stay per material, including between arenas.
+   mat.customProgramCacheKey=()=>[glass?'glass':metal?'metal':'wall',full,floor?night?'road':cold?'snow':'floor':''].join('/');
    mat.onBeforeCompile=s=>{
     s.uniforms.skyLight={value:sky};s.uniforms.groundTint={value:ground};
-    s.uniforms.puddle={value:refl?.texture||null};
+    s.uniforms.puddle={value:refl?.texture||null};s.uniforms.reflectionStrength=reflectionStrength;
     s.vertexShader='varying vec3 arenaPosition; varying vec4 projected;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\narenaPosition=position; projected=gl_Position;');
-    s.fragmentShader='uniform sampler2D skyLight,groundTint,puddle; varying vec3 arenaPosition; varying vec4 projected;\n'+s.fragmentShader;
+    s.fragmentShader='uniform float reflectionStrength; uniform sampler2D skyLight,groundTint,puddle; varying vec3 arenaPosition; varying vec4 projected;\n'+s.fragmentShader;
     if(floor)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec3 tint=texture2D(groundTint,vec2(.5)+arenaPosition.xz/vec2(${m.sx*2}.0,-${m.sz*2}.0)).rgb;
@@ -748,6 +777,9 @@ export async function createVisuals(T,renderer,coarse){
        vec2 slope=(packedNR.rg*2.-1.)*${night&&floor?'.21':cold&&floor?'1.25':'.82'};
        normal=normalize(tbn*vec3(slope,sqrt(max(.045,1.-dot(slope,slope)))));`);
     }
+    if(night&&floor&&!full)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+     if(reflectionStrength>0.)outgoingLight+=.12*texture2D(puddle,projected.xy/projected.w*.5+.5).rgb;
+     #include <opaque_fragment>`);
     const env=glass||full&&(metal||night&&floor);
     if(env)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
      vec3 reflDir=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
@@ -757,8 +789,11 @@ export async function createVisuals(T,renderer,coarse){
      ${glass?'outgoingLight=envColor*vec3(.47,.63,.78)+vec3(.023,.06,.086)+grazing*.14;':
        night&&floor?`vec2 uvMirror=projected.xy/projected.w*.5+.5;
         vec2 ripple=uvMirror+slope*vec2(.098,.42);
-        vec3 street=.5*texture2D(puddle,ripple).rgb;
+        vec3 street=vec3(0.);
+        if(reflectionStrength>0.){
+        street=.5*texture2D(puddle,ripple).rgb;
         street+=.25*(texture2D(puddle,ripple+vec2(.002,.014)).rgb+texture2D(puddle,ripple-vec2(.002,.014)).rgb);
+        }
         float slick=smoothstep(.15,.55,1.-packedNR.b);
         outgoingLight+=street*(.17+grazing*.34)*(.46+slick)+envColor*.046;`:
        'outgoingLight+=envColor*(.025+grazing*.13);'}
@@ -771,7 +806,10 @@ export async function createVisuals(T,renderer,coarse){
   const switches=[];
   for(const {key,p,n,u,c,idx,near} of batches.values()){
    const geo=new T.BufferGeometry();
-   for(const [k,a,stride] of [['position',p,3],['normal',n,3],['color',c,3],['uv',u,2]])geo.setAttribute(k,new T.Float32BufferAttribute(a,stride));
+   geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+   geo.setAttribute('uv',new T.Float32BufferAttribute(u,2));
+   geo.setAttribute('normal',new T.BufferAttribute(Int16Array.from(n,x=>Math.round(x*32767)),3,true));
+   geo.setAttribute('color',new T.Float32BufferAttribute(c,3));
    geo.setIndex(idx);
    const rich=finish(key,true),cheap=tex[key]||key==='glass'||key==='trim'?finish(key,false):rich;
    const mesh=new T.Mesh(geo,rich);
@@ -795,17 +833,50 @@ export async function createVisuals(T,renderer,coarse){
    geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
    lights.add(new T.Points(geom,new T.PointsMaterial({vertexColors:true,map:glow,size:night?2.8:4.5,transparent:true,blending:T.AdditiveBlending,depthWrite:false})));
   }
-  m.prepare=(camera,high)=>{
+  // Static arena transforms never need rebuilding during a match.
+  scene.updateMatrixWorld(true);
+  scene.traverse(o=>{if(o.isMesh){o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false}});
+  let lastShadow,previousDetail,previousLighting;
+  m.configure=settings=>{
+   const size={Off:0,Low:512,Medium:1024,High:2048,Ultra:4096}[settings.shadow];
+   const shadow=Math.min(size,renderer.capabilities.maxTextureSize);
+   if(lastShadow!==shadow){
+    lastShadow=shadow;
+    sun.shadow.map?.dispose();sun.shadow.map=null;
+    sun.castShadow=!!shadow;
+    if(shadow)sun.shadow.mapSize.setScalar(shadow);
+    sun.shadow.needsUpdate=true;
+   }
+   if(night){
+    const strength=+(settings.reflection!=='Off');
+    if(!strength&&reflectionStrength.value)refl.dispose();
+    reflectionStrength.value=strength;
+    if(strength)refl.setSize(...(settings.reflection==='High'?[384,216]:[192,108]));
+   }
+   const high=settings.lighting==='Full',detail=settings.effects==='High';
+   if(previousDetail===detail&&previousLighting===high)return;
+   previousDetail=detail;previousLighting=high;sun.shadow.needsUpdate=true;
    for(const [object,rich,cheap,near] of switches){
     object.material=high?rich:cheap;
     if(near)object.visible=high;
    }
-   lights.visible=high;
-   if(night&&high){
+   lights.visible=detail;
+  };
+  // Every map uses the same shadow tier. Keep just one GPU depth target,
+  // especially at 4096². Repaint it once when the selected arena changes.
+  m.shadow=sun.shadow;m.groundTint=ground;
+  m.transferShadow=next=>{
+   if(!sun.shadow.map)return;
+   next.shadow.map=sun.shadow.map;sun.shadow.map=null;
+   next.shadow.needsUpdate=true;
+  };
+  built.push(m);
+  m.prepare=camera=>{
+   if(night&&reflectionStrength.value){
     renderer.setRenderTarget(refl);renderer.clear();renderer.render(mirrored,camera);renderer.setRenderTarget(null);
    }
   };
   m.scene=scene;m.walls=m.boxes.filter(b=>b.y1>0);
  }
- return {build};
+ return {build,configure};
 }

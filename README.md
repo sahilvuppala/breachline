@@ -1,24 +1,36 @@
-# Breachline V2 — Arena Duel
+# Breachline V2.1 — Arena Duel
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Play the V1.1 fallback](https://sahilvuppala.github.io/breachline/v1.1.html) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
 Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
 
-## What's new in V2
+## V2.1 graphics and stability
 
-The four arenas have new architectural meshes, scanned materials and panoramic skies. Sunlight filters through Killhouse’s steel trusses. Courtyard has cut stone arches, climbing plants and cobbled lanes. Snow, icicles and reflective glazing frame Frostline’s research station. Neon Row’s lanterns, kitchen windows and signs reflect in the wet market street.
+The arenas, routes, cover, player movement, weapons, bot rules and scoring carry over from [V2 at e0117cb](https://github.com/sahilvuppala/breachline/commit/e0117cb). See [measured performance and validation](V2.1-validation.md) for the test setup, map-by-map results and device limitations.
 
-V2 keeps the same collision boxes, cover, spawn points, movement, shot tests and bot rules. Operators now have contoured armour, a visor, a jointed stride and distinct team markings. In first person, gloved hands follow the pump and magazine, with separate motion for inspection and reloading. The lobby previews each map. The scoreboard highlights your row, and the HUD flags critical health, low ammunition and the final ten seconds of timed rounds.
+Open **Settings → Graphics** in the lobby or while paused. Changes take effect immediately and save in the current browser. **Reset defaults** restores only graphics, including High, adaptive resolution, the performance meter and uncapped rendering. The default High preset keeps the V2 desktop or touch rendering budget. Existing V2 Full, Adaptive, Performance and Lightweight choices are read on first use. Performance becomes Custom at 70%. Graphics settings are stored separately from HUD layouts, controls, crosshair, audio, skins, theme and reduced motion.
 
-**Settings → General → Lightweight shading** reduces surface lighting independently of resolution. It keeps the scanned colours, painted contact shadows, glass and floor shadows. It skips surface normal and roughness mapping, light halos, grille details and the mirrored street pass. Performance uses this cheaper shading automatically. So does Adaptive when its scale reaches 80% or less. The new checkbox defaults to off and is saved alongside the existing preferences.
+| Setting | What changes |
+| --- | --- |
+| Preset | Low uses 65% scale, quarter-size textures, lightweight lighting and fewer effects. Medium uses 85% and half-size textures. High and Ultra use 100% and full surface lighting. Ultra increases filtering and shadow resolution and enables MSAA. Choose Custom or edit a quality setting to tune it yourself. |
+| FPS limit | 30, 60, 90, 120, 144, 165, 180, 240 or Uncapped. Limits match draws. Simulation, input and network updates continue on every browser tick. Actual FPS depends on the device, browser and display. Lobby previews remain capped at 30 FPS or 10 behind panels. |
+| Render scale | 50–100% of the normal 3D drawing size in each dimension. The panel shows the current pixel dimensions. Text, touch controls and crosshair keep their own resolution. |
+| Adaptive resolution | Reduces scale under sustained load and raises it after recovery. The slider sets the ceiling. The target is 60 FPS or a lower selected limit. |
+| Textures | Low and Medium shrink scans, panoramas and sign artwork. High and Ultra use the source images with increasing anisotropic filtering on surfaces, up to the device limit. |
+| Shadows | Off or cached sun shadows at 512, 1024, 2048 or 4096 pixels per side, subject to WebGL limits. Painted contact shading remains. |
+| Lighting | Lightweight uses vertex lighting on static walls. Full adds normal maps, roughness, metal highlights and grille details. |
+| Anti-aliasing | Off or hardware-supported multisampling. A live change uses a temporary buffer when the canvas sample count differs. |
+| Reflections | Off, 192 × 108 or 384 × 216 for mirrored street lighting in Neon Row. Glass continues to sample the sky. |
+| Effects | High adds snowfall on Frostline, light halos and more impact particles. Reduce motion in General takes priority over snow and strong motion effects. |
+| FPS & frame time | Shows recent rendered FPS and mean frame interval in milliseconds. Online ping stays visible independently. |
 
-**Settings → General → Reduce motion** defaults to the device preference until you save a visual preference. It stops the lobby orbit, camera bob, shake, movement zoom and snowfall. It also softens weapon movement and muzzle lighting. Aiming, recoil, manual inspection and gameplay timing are unchanged. Performance mode and Adaptive below 81% also skip snowfall.
+With **General → Reduce motion**, the lobby camera stops orbiting. Camera bob, shake, sprint zoom and falling snow stop. Weapon movement and muzzle lighting are softened. Aiming, manual inspection, recoil and gameplay timing stay the same.
 
-The [stable branch](https://github.com/sahilvuppala/breachline/tree/stable-v1.1) preserves the complete V1.1 release at `b27cfd5`. GitHub Pages also serves the original HTML as `v1.1.html`. Both versions share the same browser storage and unchanged multiplayer modules. Changing graphics or accent in the older version can reset V2’s motion and shading preferences. The initial V2 checkpoint is `eed4cde`. This graphics revision stays on V2.
+Map cards now use saved V2 renders. The game prepares the selected arena first. When the browser offers idle time, it can prepare remaining arenas while the lobby is open. Low textures and devices reporting 4 GB of memory or less skip this background work. Selecting an unprepared arena can briefly pause the preview. Only one sun shadow target is kept across all four maps.
 
 ## Settings and patch notes
 
-Open **Settings** from the lobby or pause menu. Use **General** for lobby colours, resolution, field of view and audio. **HUD** opens the layout tools, **Controls** covers input mode, both sensitivities and keybinds, and **Crosshair** shows a live preview. Existing settings stay in this browser.
+Open **Settings** from the lobby or pause menu. Use **General** for lobby colours, motion, field of view and audio. **Graphics** controls rendering and the performance meter. **HUD** opens the layout tools, **Controls** covers input mode, both sensitivities and keybinds, and **Crosshair** shows a live preview. Existing settings stay in this browser.
 
 Choose **Patch Notes** in the lobby for the newest changes first, or read the [changelog](CHANGELOG.md). To add a release, prepend an article in `#releases` in `index.html` and update the changelog.
 
@@ -52,7 +64,7 @@ Hold **Tab** or the **bar chart** touch button for kills, deaths and assists. Ea
 
 In **Settings → General**, pick a lobby accent or use **+** for a custom colour. Dark choices lighten for readability. Each browser remembers its own preferences. Friendly and enemy character colours stay consistent.
 
-The HUD shows FPS and, when online, round-trip ping. The host shows the slowest connected guest. **Adaptive** adjusts 3D resolution when frame rates change. **Performance** lowers it to 70% in each dimension. **Full resolution** uses the normal device and pixel limits. These settings leave HUD text sharp. Network latency still depends on the host and each player's connection.
+Online ping measures round-trip time. The host sees the slowest connected guest. Rendering settings cannot remove network latency.
 
 ## Maps
 
@@ -65,7 +77,7 @@ The host chooses the arena before opening a room. All four maps also work in VS 
 | Frostline | 48 × 62 | Alpine research station with glass skybridges, tracked snow and long flanks |
 | Neon Row | 32 × 38 | Night market with lanterns, lit kitchens, wet asphalt and a central ramen stall |
 
-## V2 rendering benchmark
+## Historical V2 rendering benchmark
 
 All three builds ran in headless Edge 159.0.4402.78 with Three.js 0.170.0 and device scale 1. The initial V2 column uses `eed4cde`. Results show mean FPS with the rifle and HUD visible in a fixed VS Bot scene. The simulation was paused for repeatability. Desktop used Full resolution with anti-aliasing. The emulated touch viewport used Performance at 812 × 375 with the game’s 70% render scale and no multisampling. These are rendering measurements on one PC. Actual fights, thermal limits and physical phones will differ.
 
@@ -142,7 +154,10 @@ In team rooms a Medium bot takes over for a guest who leaves mid-match. If the h
 
 Phones, tablets and desktop players can share a room. Use a recent browser with WebGL 2. Keep the game in the foreground. Some networks block peer-to-peer connections. If a room is unreachable, check that the host tab is still open and try a fresh invite.
 
-## Phone and tablet controls
+## Phones, tablets and foldables
+
+Rotate or unfold without leaving the match. The game sizes the cameras to the available screen and keeps the HUD inside safe-area insets. If the browser reports separated viewport segments with a physical gap, the game uses the largest continuous pane so the hinge cannot cover the crosshair. A continuous inner screen uses the whole viewport. During a resize, active touch gestures are released to avoid stuck movement or firing. Portrait and landscape HUD edits remain separate.
+
 
 Open the game in landscape for the widest view. Portrait works too. Touch controls appear automatically on touch devices. On hybrid devices, use **Settings → Controls** to choose Touch or Mouse & keyboard. You can tune touch sensitivity there.
 
@@ -190,9 +205,9 @@ Serve the repository root with a static HTTP server. With Python 3 installed, ru
 
 ## How it works
 
-The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep `visuals.js`, `assets/`, `arena.js` and `match-worker.js` alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 local WebP files total about 3.26 MiB. No additional game libraries or paid services are required.
+The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep `visuals.js`, `assets/`, `arena.js` and `match-worker.js` alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 original WebP textures and four map previews total about 3.42 MiB. No additional game libraries or paid services are required.
 
-The renderer uses indexed geometry batches, shared sign artwork, lower-detail distant operators, packed normal and roughness textures, cached soft shadows and contact darkening. Glass samples the sky. Neon Row reflects selected illuminated details in a 384 × 216 target when rich shading is active. Surface relief and metal highlights use Three.js standard materials. Collision, movement, bot visibility and shots still use the original layout data. Audio is synthesized with Web Audio.
+The renderer uses indexed geometry batches, shared sign artwork, lower-detail distant operators, packed normal and roughness textures, cached soft shadows and contact darkening. Glass samples the sky. Neon Row reflects selected illuminated details at up to 384 × 216 when street reflections are enabled. Surface relief and metal highlights use Three.js standard materials. Collision, movement, bot visibility and shots still use the original layout data. Audio is synthesized with Web Audio.
 
 PeerJS handles WebRTC connections. The host validates shots, updates health and advances rounds. The guest predicts movement locally and reconciles with host snapshots. GitHub Pages serves the static game from the root of `main`.
 
