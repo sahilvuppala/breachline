@@ -1,8 +1,16 @@
-# Breachline V2.1 — Arena Duel
+# Breachline V2.2 — Arena Duel
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Play the V1.1 fallback](https://sahilvuppala.github.io/breachline/v1.1.html) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
 Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## V2.2 combat feedback
+
+The [V2.1 checkpoint](https://github.com/sahilvuppala/breachline/commit/9394372) is the starting point for this update. All four maps, damage values, round rules and respawn timers carry over. See the [V2.2 test report](V2.2-validation.md) for measured costs, limitations and repeatable checks.
+
+Operators lower their weapon, buckle at the knees and fade after elimination. First-person weapons lower on defeat. Hit detection ends as soon as health reaches zero. A confirmed elimination adds a second pair of marks on each side of the reticle and a short two-note cue. Headshots keep their red hit marker. Streak and round cues follow the hit sound.
+
+In **Settings → General**, adjust master volume, weapons, hit/streak/round cues and finisher sound independently. **Mute audio** silences all sounds. **Match finishers** disables signature visuals and sounds during play on this device. You can still explicitly preview them in the Armory. **Reduce motion** uses a stationary signature and fades the defeated operator without a fall. Low effects cuts particle count, animation frames and texture size.
 
 ## V2.1 graphics and stability
 
@@ -40,7 +48,20 @@ Choose **Online → Team DM → Host match**. Select the team size in the room, 
 
 ## Armory and streaks
 
-Open **Armory** from the menu or while paused. Select a rifle, shotgun or sniper and choose a finish. Drag the 3D model to rotate it. Your finishes are visible to other players. Press **F** to inspect your weapon or tap the eye on touch devices. Shooting, aiming, sprinting and reloading interrupt inspection. You can change the key in Controls or move the eye in the HUD editor.
+Open **Armory** from the menu or while paused. Choose a weapon, then a finish. Drag to rotate or focus the model and use the arrow keys. **Home** resets the view. Select **Preview** to play the signature and its sound. Use **Equip** to save the highlighted finish. **Reset** equips Standard on that weapon. **Done** or **Esc** closes the panel. Tab and Enter work on the buttons. All three weapon slots retain their existing saved finish IDs.
+
+| Finish | Surface | Signature |
+| --- | --- | --- |
+| Standard | Graphite digital camouflage with lime markings | Signal Loss breaks into scan lines |
+| Afterburn | Heat-blued steel and copper flame cuts | Ember Bloom sends sparks upward |
+| Glacier | Fractured blue and white ceramic | Icebreak scatters ice shards |
+| Orchid | Violet satin with rose orbital lines | Eventide collapses into a violet point |
+| Monarch | Black enamel and gold inlays | Coronation raises a gilded crown |
+| Tide | Teal waves with coral stripes | Undertow curls into foam and bubbles |
+
+All six are free and cosmetic. The shot that eliminates the last opponent in a round, or reaches the FFA or Team DM goal, triggers one brief world effect at the last victim. Timeouts have no signature. The eliminated player hears a quiet cue without an effect over their camera. Other clients can see the effect within their normal view. The host adds a single finish ID to the existing decisive shot message. V2.1 hosts can still send ordinary shots without a signature.
+
+Your finishes are visible to other players. Press **F** to inspect your weapon or tap the eye on touch devices. Shooting, aiming, sprinting and reloading interrupt inspection. You can change the key in Controls or move the eye in the HUD editor.
 
 **Armory → Crosshair** opens the same preview as **Settings → Crosshair**. Choose a cross, dot, ring or T, then adjust colour, size, thickness, opacity, gap, centre dot, outline and movement spread. Settings save in this browser. Aiming keeps a centre point.
 
@@ -205,7 +226,7 @@ Serve the repository root with a static HTTP server. With Python 3 installed, ru
 
 ## How it works
 
-The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep `visuals.js`, `assets/`, `arena.js` and `match-worker.js` alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 original WebP textures and four map previews total about 3.42 MiB. No additional game libraries or paid services are required.
+The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep `visuals.js`, `feedback.js`, `assets/`, `arena.js` and `match-worker.js` alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 original WebP textures and four map previews total about 3.42 MiB. No additional game libraries or paid services are required.
 
 The renderer uses indexed geometry batches, shared sign artwork, lower-detail distant operators, packed normal and roughness textures, cached soft shadows and contact darkening. Glass samples the sky. Neon Row reflects selected illuminated details at up to 384 × 216 when street reflections are enabled. Surface relief and metal highlights use Three.js standard materials. Collision, movement, bot visibility and shots still use the original layout data. Audio is synthesized with Web Audio.
 

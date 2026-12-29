@@ -460,6 +460,11 @@ function trace(i,target,ray){
   if(ai&&!victim.slide&&!ai.dodge&&rand()<levels[online()?1:difficulty].dodge)ai.dodge=.33;
  }
  ev.kill=killed;
+ // Only a decisive shot carries a finish ID. Resolve it before any loadout changes.
+ const decisive=killed&&(game.tdm?game.s[p.team]>=TEAM_GOAL:game.ffa?game.stats[i][0]>=GOAL:!online()||!liveOn(1-p.team).length);
+ if(decisive){
+  ev.finish=game.skins[i][w];
+ }
  showShot(ev);if(role==='host')send(ev);
  if(deathmatch()){
   if(game.tdm&&game.s[p.team]>=TEAM_GOAL)finishRace(p.team);
@@ -467,7 +472,7 @@ function trace(i,target,ray){
   else if(killed)snapshot();
   return;
  }
- if(killed&&(!online()||!liveOn(1-p.team).length)){
+ if(decisive){
   game.lastGun=w;
   endRound(online()?p.team:i,ev.headshot,'kill');
  }else if(killed)snapshot();

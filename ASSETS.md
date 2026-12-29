@@ -24,6 +24,6 @@ The four preview-*.webp files are 430 × 250 captures of the V2 in-game map card
 
 ## Original work and dependencies
 
-Breachline generates the architectural meshes, material assignments, glass, foliage, lanterns, signs, supporting props, guns, armour, hands, impact effects and animation in code. No external game models, logos, fonts, sounds or character packs are included. Emblems and stall illustrations are original. System typefaces are drawn by the browser.
+Breachline generates the architectural meshes, material assignments, glass, foliage, lanterns, signs, supporting props, guns, armour, hands, impact effects and animation in code. V2.2 finish patterns and signature animation frames are drawn procedurally in `feedback.js`. All audio, including the six signature sounds, uses original Web Audio oscillator and filtered noise envelopes. No external game models, logos, fonts, sounds or character packs are included. Emblems and stall illustrations are original. System typefaces are drawn by the browser.
 
 The existing runtime uses [Three.js r170](https://github.com/mrdoob/three.js/blob/r170/LICENSE) and [PeerJS](https://github.com/peers/peerjs/blob/master/LICENSE) under the MIT licence. The optional Node server uses [ws](https://github.com/websockets/ws/blob/8.23.4/LICENSE) under MIT. Three.js's RGBE loader and Sharp were used offline to prepare the WebP maps. The loader and Sharp are not new game dependencies.

@@ -14,7 +14,7 @@ const host=process.env.HOST||'127.0.0.1',port=Number(process.env.PORT||8080);
 const app=http.createServer((req,res)=>{
  const path=req.url.split('?')[0];
  res.setHeader('Cache-Control','no-store');
- if(path==='/visuals.js'||/^\/assets\/[a-z-]+\.webp$/.test(path)){
+ if(path==='/visuals.js'||path==='/feedback.js'||/^\/assets\/[a-z-]+\.webp$/.test(path)){
   // Keep disk reads off the room's 60 Hz simulation loop.
   readFile(new URL('.'+path,import.meta.url),(error,data)=>{
    if(error){res.writeHead(404);res.end();return}

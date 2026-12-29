@@ -1,5 +1,13 @@
 # Breachline changelog
 
+## V2.2 · Combat feedback and signature finishes
+
+- Added non-graphic operator defeat poses, a first-person weapon drop and clean rig resets.
+- Refinished all six saved skins across three weapons. Each has one free signature with a matching sound, shown on decisive eliminations.
+- Separated Armory preview from equipping, added keyboard rotation and kept drag controls for touch and mouse.
+- Updated synthesized weapon, hit, elimination, streak and round cues. Added independent volume controls, a match finisher toggle, reduced motion and lower-cost effects.
+- Kept V2.1 maps, modes, timers, damage rules, rendering controls and input layouts. See [V2.2 validation](V2.2-validation.md).
+
 ## V2.1 · Graphics and stability
 
 - Added a Graphics tab with saved presets, individual quality options, render scale, adaptive resolution, a frame limiter and an optional FPS and frame-time meter.
