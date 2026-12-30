@@ -1,3 +1,4 @@
+import * as world from '../world.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
@@ -6,9 +7,9 @@ function fixture(file){
  const src=readFileSync(new URL('../'+file,import.meta.url),'utf8');
  const fn=name=>src.match(new RegExp('function '+name+'\\([^]*?\\n}'))[0];
  const code=[src.match(/const R=\.34,.*/)[0],src.match(/const eye=.*/)[0],
-  ...['spawn','overlap','resolveWalls','move','applyInput'].map(fn)].join('\n');
- return Function(`
-  const arena={spawn:0,walls:[],boxes:[{x0:-100,x1:100,z0:-100,z1:100,y0:-1,y1:0}]};
+  ...['spawn','move','applyInput'].map(fn)].join('\n');
+ return Function("world",`
+  const arena={starts:[{x:0,z:0}],floors:[],zones:[],walls:[],boxes:[{x0:-100,x1:100,z0:-100,z1:100,y0:-1,y1:0}]};
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pi=Math.PI;
   const mix=(a,b,t)=>a*(1-t)+b*t,${src.match(/(approach=.+?\)),angle=/)[1]};
   ${code}
@@ -21,7 +22,7 @@ function fixture(file){
    applyInput(link,{id:1,r:1,type:'input',cmd:[cmd]});
    return players[0];
   }};
- `)();
+ `)(world);
 }
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' vs '+b);
 const speed=p=>Math.hypot(p.vx,p.vz);

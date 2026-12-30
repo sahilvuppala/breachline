@@ -1,8 +1,19 @@
-# Breachline V2.4 — Arena Duel
+# Breachline V3 — Arena Duel
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Play the V1.1 fallback](https://sahilvuppala.github.io/breachline/v1.1.html) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
-Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on four maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on five maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## V3 · Five arenas
+
+- Killhouse adds working doors, roller shutters, conveyors and steel catwalks. Press E or tap Use near machinery. Inspect now defaults to I.
+- Courtyard has covered arcades, balconies and shallow pools. Wading slows movement to 75% until you step out.
+- Frostline has a high bridge, a lower route and fatal drops. Ice boosts forward sprints and slides. Allow extra room to brake.
+- Neon Row connects street shops and rooftops with stairs and two lifts. Call the car, board fully and use it again to ride.
+- Volcanic Island adds lava channels and timber bridges. Lava deals 18 HP per second. Burning costs another 4 HP per second for up to three seconds. Enter the blue spring to cool off.
+- Random Map works in solo play, room setup and voting. It skips the previous arena when known. Everyone in a room gets the same draw.
+
+Refresh all players’ browsers and update any dedicated server before joining. See the [changelog](CHANGELOG.md).
 
 ## V2.4 fullscreen
 
@@ -42,7 +53,7 @@ Open **Settings → Graphics** in the lobby or while paused. Changes take effect
 
 With **General → Reduce motion**, the lobby camera stops orbiting. Camera bob, shake, sprint zoom and falling snow stop. Weapon movement and muzzle lighting are softened. Aiming, manual inspection, recoil and gameplay timing stay the same.
 
-Map cards now use saved V2 renders. The game prepares the selected arena first. When the browser offers idle time, it can prepare remaining arenas while the lobby is open. Low textures and devices reporting 4 GB of memory or less skip this background work. Selecting an unprepared arena can briefly pause the preview. Only one sun shadow target is kept across all four maps.
+Map cards now use saved V3 renders. The game prepares the selected arena first. When the browser offers idle time, it can prepare remaining arenas while the lobby is open. Low textures and devices reporting 4 GB of memory or less skip this background work. Selecting an unprepared arena can briefly pause the preview. Only one sun shadow target is kept across all five maps.
 
 ## Settings and patch notes
 
@@ -69,7 +80,7 @@ Open **Armory** from the menu or while paused. Choose a weapon, then a finish. D
 
 All six are free and cosmetic. The shot that eliminates the last opponent in a round, or reaches the FFA or Team DM goal, triggers one brief world effect at the last victim. Timeouts have no signature. The eliminated player hears a quiet cue without an effect over their camera. Other clients can see the effect within their normal view. The host adds a single finish ID to the existing decisive shot message. V2.1 hosts can still send ordinary shots without a signature.
 
-Your finishes are visible to other players. Press **F** to inspect your weapon or tap the eye on touch devices. Shooting, aiming, sprinting and reloading interrupt inspection. You can change the key in Controls or move the eye in the HUD editor.
+Your finishes are visible to other players. Press **I** to inspect your weapon or tap the eye on touch devices. Shooting, aiming, sprinting and reloading interrupt inspection. You can change the key in Controls or move the eye in the HUD editor.
 
 **Armory → Crosshair** opens the same preview as **Settings → Crosshair**. Choose a cross, dot, ring or T, then adjust colour, size, thickness, opacity, gap, centre dot, outline and movement spread. Settings save in this browser. Aiming keeps a centre point.
 
@@ -97,14 +108,21 @@ Online ping measures round-trip time. The host sees the slowest connected guest.
 
 ## Maps
 
-The host chooses the arena before opening a room. All four maps also work in VS Bot.
+The host chooses the arena before opening a room. All five maps also work in VS Bot.
 
 | Map | Play area | Layout |
 | --- | --- | --- |
-| Killhouse | 26 × 30 | Training warehouse with steel gantries, ribbed freight containers and skylights |
-| Courtyard | 34 × 46 | Dressed stone arches, cypress trees and sunlit cobbles |
-| Frostline | 48 × 62 | Alpine research station with glass skybridges, tracked snow and long flanks |
-| Neon Row | 32 × 38 | Night market with lanterns, lit kitchens, wet asphalt and a central ramen stall |
+| Killhouse | 28 × 22 | Freight floor, storage aisles and overhead walkways |
+| Courtyard | 38 × 30 | Fountain plaza, gardens and sheltered flanks |
+| Frostline | 50 × 38 | Alpine laboratories, bridge, lower trail and frozen lake |
+| Neon Row | 34 × 26 | Night market, alleys, shops and connected roofs |
+| Volcanic Island | 44 × 34 | Basalt ridge, two lava channels, bridges and cooling spring |
+
+## V3 playtest
+
+All 30 map and mode combinations passed local simulation checks. Two local WebRTC clients agreed on votes and device transitions. Keyboard and emulated touch and foldable layouts passed. Physical phones and real internet conditions remain unverified.
+
+On Intel UHD Graphics in Edge at High, the four returning arenas averaged 137.5 FPS in short 1080p bot encounters versus 135.1 for [V2.4](https://github.com/sahilvuppala/breachline/commit/20dd44b). CPU time rose from 1.19 to 1.48 ms per frame. Layouts changed encounter timing. Both builds reached about 144 FPS in a frozen 720p camera sweep. See tools/v3-browser.cjs for the repeatable test.
 
 ## Historical V2 rendering benchmark
 
@@ -199,6 +217,7 @@ Open the game in landscape for the widest view. Portrait works too. Touch contro
 | Jump | Tap the jumping player. |
 | Weapons and reload | Tap a weapon at the bottom. Tap it again or use the reload button to reload. |
 | Scoreboard | Hold the bar chart button. |
+| Use | Tap Use near a door, shutter or lift. |
 | Inspect | Tap the eye. |
 | Pause or edit | Tap the pause icon. Online rounds continue while the menu is open. |
 
@@ -223,7 +242,8 @@ Open **Settings → Controls** from the lobby or press **Esc** during a match an
 | Crouch | Hold C |
 | Slide | Press C while sprinting on the ground |
 | Scoreboard | Hold Tab |
-| Inspect weapon | F |
+| Inspect weapon | I |
+| Use door, shutter or lift | E |
 | Release mouse | Esc |
 
 Tap crouch to slide in your current direction. Hold it to stay low after sliding, or jump to leave the slide early. Esc always releases the mouse and pauses a bot match. Online rounds continue while your mouse is released.
@@ -236,7 +256,7 @@ Serve the repository root with a static HTTP server. With Python 3 installed, ru
 
 The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep `visuals.js`, `feedback.js`, `assets/`, `arena.js` and `match-worker.js` alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 original WebP textures and four map previews total about 3.42 MiB. No additional game libraries or paid services are required.
 
-The renderer uses indexed geometry batches, shared sign artwork, lower-detail distant operators, packed normal and roughness textures, cached soft shadows and contact darkening. Glass samples the sky. Neon Row reflects selected illuminated details at up to 384 × 216 when street reflections are enabled. Surface relief and metal highlights use Three.js standard materials. Collision, movement, bot visibility and shots still use the original layout data. Audio is synthesized with Web Audio.
+The renderer uses indexed geometry batches, shared sign artwork, lower-detail distant operators, packed normal and roughness textures, cached soft shadows and contact darkening. Glass samples the sky. Neon Row reflects selected illuminated details at up to 384 × 216 when street reflections are enabled. Surface relief and metal highlights use Three.js standard materials. Collision, movement, bot visibility and shots use the shared V3 layout data. Audio is synthesized with Web Audio.
 
 PeerJS handles WebRTC connections. The host validates shots, updates health and advances rounds. The guest predicts movement locally and reconciles with host snapshots. GitHub Pages serves the static game from the root of `main`.
 

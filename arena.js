@@ -1,186 +1,14 @@
-// Generated from the same rules as the browser build.
+import {names,layout} from './levels.js';
+import * as world from './world.js';
+import * as nav from './navigation.js';
+
 export function createArena(T,config={}){
 const V=T.Vector3, vec=(x=0,y=0,z=0)=>new V(x,y,z),clamp=T.MathUtils.clamp, mix=T.MathUtils.lerp,pi=Math.PI, rand=Math.random;
 const approach=(a,b,k,t)=>mix(a,b,1-Math.exp(-k*t)),angle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),lerpAngle=(a,b,f)=>a+angle(a,b)*f;
 const now=()=>performance.now()/1000;
 
-const names=["Killhouse","Courtyard","Frostline","Neon Row"];
-
-const sizes=[[13,15,12.85],[17,23,18.8],[24,31,26.8],[16,19,16.25]];
-// Both new arenas have rotational symmetry. The only non-colliding art is
-// outside the enclosure or suspended above the highest playable surface.
-function frostline(add){
- const bunker=(x,z,w,d,h=4.15)=>{
-  add(x,0,z,w,h,d,'station');
-  add(x,h,z,w+.22,.25,d+.22,'snow');
- };
- const pod=(x,z,w=3,d=2)=>add(x,0,z,w,1.38,d,'rescue');
- for(const s of [-1,1]){
-  add(0,0,s*31.3,49.2,4.6,.6,'barrier');
-  add(s*24.3,0,0,.6,4.6,62,'barrier');
-  add(0,4.6,s*31.3,49.2,.19,.74,'snow');
-  add(s*24.3,4.6,0,.74,.19,62,'snow');
-  bunker(0,s*30.5,15,1,6.8);
-  // Two routes from each end to the insulated walkway and the open ridge.
-  for(const a of [-1,1]){
-   bunker(a*14.2,s*22.5,6.4,3.4);
-   pod(a*6.3,s*22,3.7,2.1);
-   pod(a*21.6,s*18.5,3.6,2.2);
-   bunker(a*8.9,s*12.9,3.8,7.2,4.75);
-   pod(a*6,s*7.2);
-   pod(a*17.1,s*4,2.2,3.8);
-   // Raised, enclosed skybridges with a passable undercroft.
-   add(a*15.4,3.75,s*13.5,9.4,2.85,3.5,'glass');
-   add(a*15.4,6.6,s*13.5,9.6,.2,3.7,'snow');
-   bunker(a*22.05,s*13.5,3.9,3.5,6.6);
-  }
-  // Offset radio screens break the long angles from the team exits.
-  bunker(s*1.85,s*16.3,4.6,2.25,3.15);
-  pod(-s*3.3,s*12.7,2.2,3.2);
-  bunker(s*11.2,0,4.55,5.8,3.95);
-  bunker(s*22.15,0,3.7,5.2,3.4);
-  pod(-s*13.7,s*8.7);
-  pod(s*19.4,-s*24.5,2.25,3.1);
-  add(s*11.2,4.2,0,4.1,2.6,4.1,s>0?'bayEast':'bayWest');
-  add(s*11.2,6.8,0,4.3,.19,4.3,'snow');
- }
- // Raised antenna plinth with a low skirt for vaulting.
- bunker(0,0,6.8,6.8,4.4);
- for(const s of [-1,1])add(0,0,s*4.3,5.4,1.26,1.8,'rescue');
-}
-function neonRow(add){
- const screen=(x,z,w,d,h=3.95)=>{
-  add(x,0,z,w,h,d,'slats');
-  add(x,h,z,w+.16,.12,d+.16,'aqua');
- };
- const fan=(x,z,w=2.5,d=1.8)=>add(x,0,z,w,1.36,d,'fan');
- for(const s of [-1,1]){
-  add(0,0,s*19.3,33.2,3.85,.6,'rail');
-  add(s*16.3,0,0,.6,3.85,38,'rail');
-  add(0,3.85,s*19.3,33.2,.085,.6,'pink');
-  add(s*16.3,3.85,0,.6,.085,38,'aqua');
-  screen(0,s*18.6,9,.8,5);
-  // Staggered food stalls make a short route through the market and
-  // a continuous outside flank with a sheltered entrance on each side.
-  for(const a of [-1,1]){
-   fan(a*5.1,s*12.5,3.3);
-   screen(a*10.3,s*9.6,2.65,5.6);
-   add(a*10.3,3.1,s*9.6,3.65,.26,6.5,'pink');
-   add(a*10.3,3.36,s*9.6,3.7,.25,6.55,'rail');
-   fan(a*14.7,s*7.3,2.6,2.1);
-  }
-  add(s*10.3,4.07,s*9.6,2.6,2.6,2.65,'drink');
-  screen(s*14.55,0,2.9,4.8,4.75);
-  add(s*14.55,4.87,0,2.68,3.1,4,'sushi');
-  screen(s*5.6,s*3.95,3.25,2.6,3.35);
-  fan(-s*6.2,s*2.2,2,3.1);
-  fan(s*9.65,0,2.5,2);
-  add(-s*1.15,0,s*8.45,4.15,1.24,1.7,'counter');
-  screen(-s*5.35,s*17.4,2.4,3.2,3.7);
-  add(s*9.45,0,s*17.25,3,3.6,3.5,'drink');
- }
- // Central kiosk with a canopy on all four sides.
- add(0,0,0,4.5,3.4,3.8,'slats');
- add(0,3.4,0,6.65,.32,5.95,'rail');
- add(0,3.72,0,6.69,.14,5.99,'pink');
- add(0,3.86,0,5.9,.22,5.1,'slats');
- add(0,4.08,0,4.5,3.85,3.75,'ramen');
- for(const s of [-1,1])add(0,0,s*2.37,4.5,1.21,.94,'counter');
-}
-// Box centers are world coordinates. Faces, walkable tops, cover and visibility all
-// derive from these bounds. The factory accepts a bottom elevation for readability.
-function layout(id){
- const boxes=[],[sx,sz,spawn]=sizes[id];
- function add(x,b,z,w,h,d,type){
-  const y=b+h/2;
-  boxes.push({x,y,z,w,h,d,type,x0:x-w/2,x1:x+w/2,y0:b,y1:b+h,z0:z-d/2,z1:z+d/2});
- }
- add(0,-.4,0,2*sx,.4,2*sz,'floor');
- if(id>=2){
-  (id===2?frostline:neonRow)(add);
-  return {boxes,sx,sz,spawn,id};
- }
- for(const s of [-1,1]){
-  if(!id){
-   add(0,0,s*15.3,26.8,9.3,.6,'wall');
-   add(s*13.3,0,0,.6,9.3,30,'wall');
-   add(0,0,s*14.91,7.6,4.55,.18,'shutter');
-   for(const a of [-1,1]){
-    add(a*4,0,s*14.82,.35,5,.36,'beam');
-    add(a*8.1,0,s*14.89,6.1,6.35,.22,'sector'+(s>0?'2':'1'));
-    add(s*12.87,0,a*7.5,.26,8.85,.45,'beam');
-    add(a*9,0,s*5,2.8,2.95,6.6,'cargo');
-    add(a*5.35,0,s*8.25,2.72,1.28,1.72,'crate');
-    add(a*2.9,0,s*2.85,1.55,5.95,1.55,'pillar');
-    add(a*2.9,5.95,s*2.85,1.55,3.04,1.55,'beam');
-    add(a*2.9,8.64,s*2.85,1.92,.36,1.92,'steel');
-    add(a*11.35,0,s*10.45,1.48,1.38,1.55,'box');
-    add(s*12.93,5.72,a*7.5,.14,2.3,14.45,'window');
-   }
-   add(0,4.55,s*14.75,8.55,.5,.5,'beam');
-   add(0,6.62,s*14.92,24.8,1.86,.16,'window');
-   add(s*12.76,0,0,.48,9.3,.53,'beam');
-   add(s*12.8,5.36,0,.4,.3,30,'beam');
-   add(s*12.67,8.09,0,.66,.24,30,'steel');
-   add(s*2.9,8.85,0,.52,.5,30,'beam');
-   add(s*7.86,9.36,0,4.6,.24,30,'roof');
-   add(s*11.75,9.36,0,2.1,.24,30,'roof');
-   add(s*3.02,0,0,1.78,1.43,4.18,'box');
-   add(s*8.65,0,0,2.28,1.16,2.4,'crate');
-   add(s*1.42,0,s*10.55,3.55,1.18,1.68,'box');
-   add(s*5.47,0,-s*4,2.4,1.46,1.76,'crate');
-   add(s*4.54,0,s*1.4,1.66,1.25,1.8,'crate');
-   add(s*12.87,0,0,.26,4.25,6,'sign'+(s>0?'B':'A'));
-  }else{
-   add(s*17.4,0,0,.8,6.8,46,'stone');
-   add(0,0,s*23.4,35,7,.8,'stone');
-   add(0,6.82,s*23,35,.36,1.25,'cap');
-   add(s*17,6.66,0,1.2,.36,46,'cap');
-   add(0,0,s*22.82,6.5,4.8,.36,'gate');
-   add(s*16.9,2,0,.25,3.8,5,'banner');
-   add(s*14,4.2,0,6,.65,25,'cap');
-   for(const a of [-1,1]){
-    add(8*a,0,s*21.6,5.5,9,2.8,'stone');add(8*a,8.94,s*21.6,5.9,.45,3.25,'cap');
-    add(8*a,2,s*20.14,3.4,4.25,.12,'banner');
-    add(11.55*a,0,s*5,1.75,4.2,6.45,'stone');
-    add(11.55*a,3.62,s*5.95,1.83,.6,12,'stone');
-    add(11.55*a,0,s*11.87,2,4.2,1.74,'stone');
-    add(6.46*a,0,s*11.87,1.65,4.2,1.74,'stone');
-    add(8.96*a,3.62,s*11.87,6.9,1.36,1.74,'stone');
-    for(let i=0;i<4;i++){
-     const w=.16+i*.19;
-     for(const j of [-1,1])add((8.92+j*(1.54-w/2))*a,2.66+.24*i,s*11.87,w,.24,1.74,'stone');
-    }
-    add(8.94*a,3.75,s*11.87,6.85,.92,1.81,'gate');
-    add(a*8.94,4.95,s*11.87,7.26,.32,2.04,'cap');
-    add(a*11.55,0,s*1.58,2.1,3.64,.64,'cap');
-    add(a*5.4,0,s*4.62,2.38,3.12,2.54,'stone');add(a*5.4,1.22,s*4.62,2.42,1.5,2.58,'banner');add(a*5.4,3.12,s*4.62,2.58,.23,2.73,'cap');
-    add(a*14.55,0,s*6.9,1.95,1.35,2,'box');
-    add(a*3.7,0,s*14.75,3.82,1.4,1.9,'crate');
-   }
-   add(s*7.6,0,0,3.3,1.4,2.12,'crate');
-   add(s*2.33,1.14,0,1.87,1.26,3.8,'box');
-   add(s*4.8,0,0,2.4,.65,3.8,'stone');
-   add(s*.9,0,s*8.75,3.95,1.28,1.86,'box');
-   add(s*12.9,0,-s*15.3,3.35,2.5,1.95,'stone');
-  }
- }
- if(!id){
-  // An opaque mid-lane stack breaks the spawn-to-spawn headshot.
-  add(0,0,0,1.78,1.22,1.88,'box');
-  add(0,1.22,0,1.62,1.18,1.67,'crate');
-  add(0,9.36,0,4.5,.24,30,'roof');
-  for(let z=-14;z<=14;z+=2){
-   add(0,9.13,z,26,.18,.16,'steel');
-   if(z%4===0){add(0,8.52,z,26,.35,.32,'beam');
-    for(const x of [-8,0,8])add(x,8.43,z,3.8,.09,.18,'lamp')}
-  }
- }else{
-  add(0,0,0,7.2,1.14,6,'stone');
-  add(0,1.14,0,1.85,1.21,1.85,'crate');
- }
- return {boxes,sx,sz,spawn,id};
-}
+const choices=[...names,'Random Map'];
+let previousMap=-1;
 const maps=names.map((_,i)=>layout(i));
 
 let arena=maps[0],orbitTime=0;
@@ -194,7 +22,7 @@ const R=.34,WALK=5.85,SPRINT=8.65,SLIDE_TIME=.68,LIMIT=75;
 let game=null,players=[],local=0,role='menu',frozen=false,locked=false,bot=null,clock=0;
 const me=()=>players[local],foe=()=>players[1-local],online=()=>role==='host'||role==='guest';
 function spawn(i,w=0){
- return {x:0,y:0,z:(i?-1:1)*arena.spawn,yaw:i?pi:0,pitch:0,vx:0,vz:0,vy:0,c:0,ads:0,hp:100,w,ammo:[24,6,4],cd:0,load:0,draw:0,sprinting:false,crouchHeld:false,slide:0,runBlend:0,slideBlend:0,ground:true,coyote:.1,walk:0,punch:0};
+ return world.spawnAt(arena,i,w);
 }
 const eye=p=>1.65-p.c*.55, height=p=>eye(p)+.19, eyes=p=>vec(p.x,p.y+eye(p),p.z);
 const aimDir=(yaw,pitch)=>vec(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
@@ -226,136 +54,13 @@ function rayPlayer(o,d,p,max,pad){
  const body=slab(o,d,bounds(wide,p.y,h-.213),max);
  return {t:Math.min(head,body),head:head<body};
 }
-function overlap(x,z,b,r=R){
- const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);return dx*dx+dz*dz<r*r-1e-9;
-}
-function resolveWalls(p,oldX,oldZ){
- const h=height(p);
- for(let i=0;i<5;i++){
-  let blocked=false;
-  for(const b of arena.walls){
-   if(p.y>=b.y1-.0001||p.y+h<=b.y0+.0001||!overlap(p.x,p.z,b))continue;
-   let x=p.x-clamp(p.x,b.x0,b.x1),z=p.z-clamp(p.z,b.z0,b.z1),l=Math.hypot(x,z);
-   if(l<.00001){
-    const a=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z],s=Math.min(...a),j=a.indexOf(s);
-    x=[-1,1,0,0][j];z=[0,0,-1,1][j];l=-s;
-   }else{x/=l;z/=l}
-   p.x+=x*(R-l);p.z+=z*(R-l);
-   const dot=Math.min(0,x*p.vx+z*p.vz);p.vx-=x*dot;p.vz-=z*dot;blocked=true;
-  }
-  if(!blocked)return;
- }
- // Concave corners can push the cylinder back into the previous solid.
- if(arena.walls.some(b=>p.y<b.y1-.0001&&p.y+h>b.y0+.0001&&overlap(p.x,p.z,b,R-.00001))){p.x=oldX;p.z=oldZ}
-}
 function move(p,u,dt,sound){
- const play=(n,v=1)=>{if(sound)soundAt(p,n,v)};
- // Normalize before scaling so only the forward component earns the bonus.
- const l=Math.hypot(u.x,u.f),scale=Math.max(1,l),side=u.x/scale,forward=u.f/scale;
- if(p.ground)p.coyote=.1;else p.coyote=Math.max(0,p.coyote-dt);
- if(u.j&&p.coyote>0){p.vy=8.16;p.ground=false;p.coyote=0;play('jump')}
- // Start only on a new crouch press with ground speed from a real sprint.
- // The host and prediction replay this same transition from the previous tick.
- const running=(u.sprint&&forward>.05)||!!u.dodge,velocity=Math.hypot(p.vx,p.vz);
- if(!p.ground)p.slide=0;
- if(p.ground&&p.sprinting&&running&&u.c&&!p.crouchHeld){
-  const boost=Math.min(SPRINT+2,velocity+2)/velocity;
-  p.vx*=boost;p.vz*=boost;p.slide=SLIDE_TIME;play('slide');
- }
- p.crouchHeld=!!u.c;
- const before=p.c;
- p.c=approach(p.c,p.slide?1:u.c,p.slide?26:17,dt);
- if(p.c<before&&arena.boxes.some(b=>b.y0>p.y&&b.y0<p.y+height(p)&&overlap(p.x,p.z,b)))p.c=before;
- const run=running&&!u.c&&p.c<.25;
- if(p.slide){
-  // Carry momentum independent of aim. Friction and wall normals dissipate it.
-  const friction=Math.max(0,1-10*dt/Math.max(.01,Math.hypot(p.vx,p.vz)));
-  p.vx*=friction;p.vz*=friction;
- }else{
-  const speed=(1-.49*p.c)*(1-.29*p.ads),grip=p.ground?(l?22:27):6;
-  // Only AI generates dodge commands. Network inputs cannot request one.
-  const x=side*(run&&u.dodge?SPRINT:WALK),f=forward*(run?SPRINT:WALK);
-  const sin=Math.sin(p.yaw),cos=Math.cos(p.yaw);
-  p.vx=approach(p.vx,(x*cos-f*sin)*speed,grip,dt);p.vz=approach(p.vz,(-x*sin-f*cos)*speed,grip,dt);
- }
- const oldX=p.x,oldZ=p.z,was=p.ground,n=Math.ceil(dt/.009),step=dt/n;
- for(let i=0;i<n;i++){
-  const ox=p.x,oz=p.z;
-  p.x+=p.vx*step;p.z+=p.vz*step;resolveWalls(p,ox,oz);
-  const prev=p.y,h=height(p);p.vy-=20*step;p.y+=p.vy*step;p.ground=false;
-  for(const b of arena.boxes){
-   if(!overlap(p.x,p.z,b))continue;
-   if(prev>=b.y1-.0001&&p.y<=b.y1&&p.vy<=0){p.y=b.y1;p.ground=true;p.vy=0}
-   else if(prev+h<=b.y0+.0001&&p.y+h>=b.y0&&p.vy>0){p.y=b.y0-h;p.vy=0}
-  }
- }
- if(!was&&p.ground)play('land');
- const speed=Math.hypot(p.vx,p.vz);
- p.sprinting=run&&p.ground&&!p.slide&&speed>WALK;
- p.runBlend=approach(p.runBlend,+p.sprinting,11,dt);
- p.slideBlend=approach(p.slideBlend,p.slide?1:0,17,dt);
- if(p.ground&&!p.slide){
-  const last=Math.floor(p.walk/pi);
-  p.walk+=Math.hypot(p.x-oldX,p.z-oldZ)*2.12;
-  if(Math.floor(p.walk/pi)>last)play('step',p.sprinting?1.2:1-.7*p.c);
- }
- p.slide=p.ground&&speed>3?Math.max(0,p.slide-dt):0;
+ world.move(arena,p,u,dt,sound?(name,v)=>soundAt(p,name,v):undefined);
 }
-// Build a visibility graph of walkable waypoints, with diagonal links only when
-// a swept cylinder fits. Path planning never needs to approximate the 3D art.
-function lane(a,b,m=arena){
- const o=vec(a.x,1,a.z),d=vec(b.x-a.x,0,b.z-a.z),length=d.length();d.normalize();
- const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),z0=Math.min(a.z,b.z),z1=Math.max(a.z,b.z);
- for(const box of m.navWalls){
-  if(x1<box.x0||x0>box.x1||z1<box.z0||z0>box.z1)continue;
-  if(slab(o,d,box,length)!==Infinity)return false;
- }
- return true;
-}
-function graph(m){
- m.navWalls=m.boxes.filter(b=>b.y0<1.9&&b.y1>0).map(b=>({x0:b.x0-.405,x1:b.x1+.405,z0:b.z0-.405,z1:b.z1+.405,y0:0,y1:2}));
- const nodes=m.nodes=[],grid=new Map();
- for(let x=1-m.sx;x<m.sx;x++)for(let z=1-m.sz;z<m.sz;z++){
-  const n={x,z,links:[],id:nodes.length};
-  if(!lane(n,n,m))continue;
-  for(const [dx,dz] of [[-1,-1],[-1,0],[-1,1],[0,-1]]){
-   const from=grid.get((x+dx)+','+(z+dz));if(!from||!lane(n,from,m))continue;
-   n.links.push(from);from.links.push(n);
-  }
-  grid.set(x+','+z,n);nodes.push(n);
- }
-}
+const graph=nav.graph,lane=(a,b)=>nav.lane(arena,a,b);
 function plan(a,b,hide){
- // A single pass avoids sorting thousands of waypoints for every bot.
- let start,nearest,closestNode=Infinity,visibleDist=Infinity;
- for(const n of arena.nodes){
-  const d=(n.x-a.x)**2+(n.z-a.z)**2;
-  if(d<closestNode){nearest=n;closestNode=d}
-  if(d<visibleDist&&d<=9&&lane(a,n)){start=n;visibleDist=d}
- }
- start??=nearest;
- const cost=new Map([[start,0]]),prev=new Map(),open=new Set([start]);
- let end=start,closest=Infinity;
  const origin=eyes(b);
- while(open.size){
-  let n,best=Infinity;
-  for(const q of open){
-   const f=cost.get(q)+(hide?0:dist(q,b));
-   if(f<best){best=f;n=q}
-  }
-  open.delete(n);
-  const d=dist(n,b);
-  if(hide){
-   if(d>4&&!sight(origin,vec(n.x,1.18,n.z))&&!sight(origin,vec(n.x,.78,n.z))){end=n;break}
-  }else if(d<closest){closest=d;end=n;if(d<1.2)break}
-  for(const next of n.links){
-   const c=cost.get(n)+dist(n,next);
-   if(c<(cost.get(next)??Infinity)){cost.set(next,c);prev.set(next,n);open.add(next)}
-  }
- }
- const path=[];
- for(let node=end;node;node=prev.get(node))path.unshift(node);
- return path;
+ return nav.plan(arena,a,b,hide,n=>sight(origin,vec(n.x,n.y+1.18,n.z))||sight(origin,vec(n.x,n.y+.78,n.z)));
 }
 const levels=[
  {reaction:.62,track:3.9,error:.064,head:.06,burst:3,rest:.75,cover:.24,dodge:.14,pace:.63},
@@ -387,7 +92,7 @@ function think(p,q,dt,a=bot,level=difficulty){
  if(state==='SEEK'||state==='TAKE_COVER'){
   const hide=state==='TAKE_COVER';
   if(enter||!a.repath||a.stuck>.36){a.path=plan(p,q,hide);a.repath=hide?1.4:.67;a.stuck=0}
-  while(a.path.length>1&&(dist(p,a.path[0])<.32||lane(p,a.path[1])))a.path.shift();
+  while(a.path.length>1&&(dist(p,a.path[0])<.32&&Math.abs(p.y-a.path[0].y)<.65||!a.path[0].lift&&lane(p,a.path[1])))a.path.shift();
   let n=a.path[0];
   if(!hide&&lane(p,q))n=q;
   if(n&&dist(p,n)>.22){
@@ -405,6 +110,7 @@ function think(p,q,dt,a=bot,level=difficulty){
   if(state==='DODGE'){u.dodge=true;u.f=0;u.x=a.side;u.c=+(a.dodge<.15);u.ads=0}
   else if(!p.slide&&!a.jump&&rand()<dt*(.12+.08*level)){u.j=true;a.jump=2.6}
  }
+ nav.steer(arena,p,a,u);
  a.lastX=p.x;a.lastZ=p.z;
  if(!p.ammo[p.w])u.r=true;
  if(seen&&(p.w!==1||d<13)&&a.visible>k.reaction&&!a.wait&&state!=='DODGE'&&!p.load&&!p.cd&&Math.abs(angle(p.yaw,want))<.095&&Math.abs(p.pitch-up)<.08){
@@ -492,6 +198,7 @@ function step(p,u,dt,replay=false,packet=null){
  p.draw=Math.max(0,p.draw-dt);p.cd=Math.max(0,p.cd-dt);p.punch=approach(p.punch,0,10,dt);
  p.ads=approach(p.ads,(p.load||p.draw)?0:u.ads,17,dt);
  if(!active)return null;
+ if(u.use&&!replay&&role!=='guest')world.interact(arena,p,players);
  move(p,u,dt,!replay);
  if(p.load>0){
   p.load=Math.max(0,p.load-dt);
@@ -552,24 +259,7 @@ function elimination(i,j,w,head){
  }
 }
 
-// Space players around a ring of reachable, standing-height navigation nodes.
-// Favor blocked sightlines, distance from live enemies and room to move.
-function spawnChoices(m){
- if(m.starts)return m.starts;
- const points=m.nodes.filter(n=>!m.walls.some(b=>b.y0<1.95&&overlap(n.x,n.z,b,.78)));
- const starts=[];
- for(let i=0;i<32;i++){
-  const a=2*pi*i/32,rad=i%2?.74:.88;
-  const x=Math.sin(a)*m.sx*rad,z=Math.cos(a)*m.sz*rad;
-  let best,ds=Infinity;
-  for(const n of points){
-   const d=(n.x-x)**2+(n.z-z)**2;
-   if(d<ds&&!starts.includes(n)){best=n;ds=d}
-  }
-  if(best)starts.push(best);
- }
- return m.starts=starts;
-}
+function spawnChoices(m){return m.respawns}
 function soloSpawn(i,w=0){
  const others=players.filter((p,k)=>k!==i&&p.hp>0);
  let best=-Infinity,point;
@@ -580,7 +270,7 @@ function soloSpawn(i,w=0){
    const d=dist(n,p);near=Math.min(near,d);
    if((!game.tdm||p.team!==lineup[i].team)&&sight(eyes(p),at))seen+=1+Math.max(0,1-d/16);
   }
-  const score=near-6*seen+(game.tdm?clamp((lineup[i].team?-1:1)*n.z/arena.sz,-1,1)*7:0)+(near<5?-55:0)+rand()*1.2;
+  const score=near-6*seen+(game.tdm?clamp((lineup[i].team?1:-1)*n.x/arena.sx,-1,1)*7:0)+(near<5?-55:0)+rand()*1.2;
   if(score>best){best=score;point=n}
  }
  const v=lineup[i],{x,z}=point;
@@ -609,14 +299,10 @@ function finishRace(winner){
 }
 function spawnTeam(){
  const used=[0,0],sides=counts(lineup),old=players;
- // Stagger the larger squads so every player begins behind central cover.
- const offsets=arena.id===2?[[],[0],[-2.1,2.1],[-3,0,3],[-3,-1,1,3]]:arena.id===3?[[],[0],[-1.1,1.1],[-1.75,0,1.75],[-1.83,-.61,.61,1.83]]:[[],[0],[-.58,.58],[-.71,0,.71],[-.73,.26,-.26,.73]];
  players=lineup.map((v,i)=>{
   const p=spawn(v.team,v.ai?[0,1,0,2,0][(i+game.r-1)%5]:old[i]?.w??0);
-  const seat=used[v.team]++,count=sides[v.team],sign=v.team?-1:1;
-  p.x=offsets[count][seat]*sign;
-  if(count===4)p.z+=sign*(seat<2?-.46:.46);
-  if(count===3&&seat===1)p.z+=sign*.45;
+  const seat=used[v.team]++;
+  p.z+=(seat-(sides[v.team]-1)/2)*.91;
   return Object.assign(p,{team:v.team,ai:!!v.ai,name:v.name});
  });
  minds=lineup.map(v=>v.ai?brain():null);botClock=0;
@@ -637,7 +323,7 @@ function onlineBots(dt){
    });
    if(index!==a.target){a.target=index;a.visible=0;a.goal=0;a.repath=0}
   }
-  if(!players[a.target])continue;
+  if(!players[a.target]){step(p,{x:0,f:0,ads:0,c:0,w:p.w,yaw:p.yaw,pitch:p.pitch},elapsed);continue}
   const cmd=think(p,players[a.target],elapsed,a,1);
   step(p,cmd,elapsed);
  }
@@ -652,6 +338,7 @@ function timeoutSide(){
 let phaseText='',phaseSub='',count=-1,lastFrame=now(),matchId=0;
 
 function newRound(){
+ world.resetDevices(arena);
  game.r++;game.phase='ready';game.t=3;game.winner=-1;game.head=false;game.reason='';
  if(game.ffa)spawnAll();else if(online())spawnTeam();else players=[spawn(0,players[0]?.w??0),spawn(1,[0,1,0,2,0][(game.r-1)%5])];
  if(game.r===1)newTotals();
@@ -659,7 +346,7 @@ function newRound(){
  bot=brain();clearRound();syncPhase();snapshot();
 }
 function begin(){
- matchId++;game={id:matchId,r:0,s:[0,0],ffa:online()&&freeMode,tdm:online()&&teamRace};players=[];local=0;
+ previousMap=mapId;matchId++;game={id:matchId,r:0,s:[0,0],ffa:online()&&freeMode,tdm:online()&&teamRace};players=[];local=0;
  enterGame();newRound();
 }
 
@@ -670,7 +357,27 @@ function endRound(i,head,reason){
  syncPhase();snapshot('roundEnd');
 }
 
+// Environmental deaths are recorded by the authority, once per life.
+function environment(dt){
+ world.advanceDevices(arena,players,dt);
+ let changed=false;
+ for(const [i,p] of players.entries()){
+  const cause=world.hazard(arena,p,dt);
+  if(!cause)continue;
+  game.stats[i][1]++;game.streaks[i]=0;damageCredit[i].clear();game.frags++;changed=true;
+  p.burn=p.cooled=p.ride=0;
+
+  if(role==='host')send({type:'hazard',id:game.id,round:game.r,i,cause});
+  if(deathmatch()){game.revive[i]=game.t+RESPAWN;game.safe[i]=0}
+  else if(!online()||!liveOn(p.team).length){endRound(online()?1-p.team:1-i,false,cause);return}
+ }
+ if(changed)snapshot();
+}
 function advance(dt){
+ if(role!=='guest'&&game.phase==='live'){
+  environment(dt);
+  if(game.phase!=='live')return;
+ }
  if(deathmatch()&&game.phase==='live'){
   game.t+=dt;
   if(role==='host')respawns();
@@ -719,21 +426,24 @@ function openBallot(){
  broadcastVotes();
 }
 function castVote(id,d){
- if(game?.phase!=='end'||d.id!==game.id||!members.some(m=>m.id===id)||!Number.isInteger(d.map)||!maps[d.map])return;
+ if(game?.phase!=='end'||d.id!==game.id||!members.some(m=>m.id===id)||!Number.isInteger(d.map)||!choices[d.map])return;
  votes.set(id,d.map);broadcastVotes();
 }
 function broadcastVotes(){
- const tally=maps.map(()=>0);
+ const tally=choices.map(()=>0);
  for(const m of members)if(votes.has(m.id))tally[votes.get(m.id)]++;
  const state={type:'votes',owner,id:game.id,tally,total:members.length,wait:members.length===1||tally.reduce((s,n)=>s+n,0)===members.length?0:Math.max(0,voteEnds-now())};
  for(const link of links.values())if(link.joined)write(link,{...state,mine:votes.get(link.id)});
  showBallot({...state,mine:votes.get(0)});
 }
 function nextArena(){
- const scores=maps.map(()=>0);
+ const scores=choices.map(()=>0);
  for(const m of members)if(votes.has(m.id))scores[votes.get(m.id)]++;
  const top=Math.max(...scores),tied=scores.map((v,i)=>v===top?i:-1).filter(i=>i>=0);
- if(top)selectMap(tied[Math.floor(rand()*tied.length)]);
+ if(top){
+  const choice=tied[Math.floor(rand()*tied.length)];
+  selectMap(choice===names.length?world.drawMap(previousMap):choice);
+ }
  votes.clear();
 }
 
@@ -833,7 +543,7 @@ function write(link,data){
 function send(data){for(const link of links.values())if(link.joined)write(link,data)}
 
 // Compact numeric snapshots keep four-player teams practical for the host.
-const numericFields='x y z yaw pitch vx vz vy c ads hp w cd load draw coyote walk punch slide runBlend slideBlend'.split(' ');
+const numericFields='x y z yaw pitch vx vz vy c ads hp w cd load draw coyote walk punch slide runBlend slideBlend burn cooled carry ride'.split(' ');
 function pack(p){
  return [p.team,p.name,+p.ai,p.ammo,(+p.ground)|(p.sprinting<<1)|(p.crouchHeld<<2),...numericFields.map(k=>Math.round(p[k]*100000))];
 }
@@ -855,9 +565,9 @@ function snapshot(type='state'){
   if(slot<0)continue;
   const same=type==='state'&&link.revisionSent===revision;
   if(same&&(link.c.dataChannel?.bufferedAmount||0)>24576)continue;
-  packet??={type,g:game,p:players.map(pack),stamp:lastSnap};
+  packet??={type,g:game,p:players.map(pack),devices:world.packDevices(arena),stamp:lastSnap};
   if(same&&link.c.metadata?.compact&&lastSnap<link.refresh){
-   movement??={type:'motion',id:game.id,r:game.r,t:game.t,p:packet.p.map(row=>row.slice(3)),stamp:lastSnap};
+   movement??={type:'motion',devices:packet.devices,id:game.id,r:game.r,t:game.t,p:packet.p.map(row=>row.slice(3)),stamp:lastSnap};
    write(link,{...movement,ack:link.ack||0});
   }else{
    link.revisionSent=revision;link.refresh=lastSnap+1;
@@ -895,9 +605,9 @@ function applyInput(link,d){
   if(!Number.isSafeInteger(id)||id<=link.ack||!Number.isInteger(w)||w<0||w>2||delta<=0||delta>.051)continue;
   link.ack=id;const dt=Math.min(link.credit,delta);link.credit-=dt;
   if(dt<.00001)continue;
-  const u={yaw:yaw%(2*pi),pitch:clamp(pitch,-1.48,1.48),x:clamp(x,-1,1),f:clamp(f,-1,1),c:flags&1,sprint:!!(flags&2),j:!!(flags&4),fire:d.type==='fire'&&!!(flags&8)&&cmd===d.cmd.at(-1),r:!!(flags&16),ads:(flags>>5)&1,w,stamp};
+  const u={yaw:yaw%(2*pi),pitch:clamp(pitch,-1.48,1.48),x:clamp(x,-1,1),f:clamp(f,-1,1),c:flags&1,sprint:!!(flags&2),j:!!(flags&4),fire:d.type==='fire'&&!!(flags&8)&&cmd===d.cmd.at(-1),r:!!(flags&16),use:!!(flags&64),ads:(flags>>5)&1,w,stamp};
   step(p,u,dt,false,d);
-  if(game.phase==='break')break;
+  if(game.phase!=='live'&&game.phase!=='ready')break;
  }
 }
 
@@ -916,14 +626,14 @@ function clearRound(){
 }
 function reset(){
  members=[];lineup=[];players=[];game=null;history=[];nextMember=0;local=-1;swapFrom=null;
- selectMap(Number.isInteger(config.map)&&maps[config.map]?config.map:0);
+ selectMap(config.map===names.length?world.drawMap(config.previous):Number.isInteger(config.map)&&maps[config.map]?config.map:0);
  freeMode=config.mode==='ffa';teamRace=config.mode==='tdm';
  teamSize=freeMode?4:[1,2,3,4].includes(config.size)?config.size:4;
  slotsFFA=8;fillMode='off';votes.clear();revision++;
 }
 function join(c,metadata){
  const reject=reason=>{c.send({type:'reject',reason});setTimeout(()=>c.close(),350);return false};
- if(!metadata?.arsenal)return reject('Refresh the game before joining this server.');
+ if(!metadata?.arsenal||metadata.version!==3)return reject('Refresh the game before joining this server.');
  if(game)return reject('Match in progress. Join after the match.');
  if(members.length>=(freeMode?slotsFFA:teamSize*2))return reject('Room full.');
  const id=nextMember++,m=member(id,metadata.name,freeMode||humanCount(0)<=humanCount(1)?0:1);

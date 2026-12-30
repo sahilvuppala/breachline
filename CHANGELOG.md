@@ -1,5 +1,15 @@
 # Breachline changelog
 
+## V3 · Five arenas
+
+- Killhouse adds working doors, roller shutters, conveyors and steel catwalks. Press E or tap Use near machinery. Inspect now defaults to I.
+- Courtyard has covered arcades, balconies and shallow pools. Wading slows movement to 75% until you step out.
+- Frostline has a high bridge, a lower route and fatal drops. Ice boosts forward sprints and slides. Allow extra room to brake.
+- Neon Row connects street shops and rooftops with stairs and two lifts. Call the car, board fully and use it again to ride.
+- Volcanic Island adds lava channels and timber bridges. Lava deals 18 HP per second. Burning costs another 4 HP per second for up to three seconds. Enter the blue spring to cool off.
+- Random Map works in solo play, room setup and voting. It skips the previous arena when known. Everyone in a room gets the same draw.
+- Updated bot navigation, collision and multiplayer snapshots for elevation, moving machinery and environmental damage. Refresh all clients before joining a V3 room.
+
 ## V2.4 · Fullscreen
 
 - Added an optional Fullscreen On/Off switch under Settings → General in the lobby and pause menu. It follows browser exits, including Esc, and explains when fullscreen is unavailable.

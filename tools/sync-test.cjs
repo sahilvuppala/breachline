@@ -30,15 +30,15 @@ const setup=async p=>p.addInitScript(()=>{
 });
 http.createServer((req,res)=>{
  const file=req.url==='/'?'index.html':req.url.slice(1);
- if(/^assets\/[a-z-]+\.webp$/.test(file)){res.writeHead(200,{'Content-Type':'image/webp'});res.end(fs.readFileSync(root+file));return} if(!['visuals.js','feedback.js','index.html','match-worker.js','arena.js'].includes(file)){res.writeHead(404);res.end();return}
+ if(/^assets\/[a-z-]+\.webp$/.test(file)){res.writeHead(200,{'Content-Type':'image/webp'});res.end(fs.readFileSync(root+file));return} if(!['levels.js','scenery.js','world.js','navigation.js','visuals.js','feedback.js','index.html','match-worker.js','arena.js'].includes(file)){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('html')?'text/html; charset=utf-8':'text/javascript');
  let src=fs.readFileSync(root+file,'utf8');
  // Controlled shots on the genuine host / worker using each client's saved loadout.
  const fixture=`if(game.t>1.1&&game.frags===0||game.t>4.4&&game.frags===1){
   const i=game.frags, j=players.findIndex((q,k)=>k>=2&&q.team!==players[i].team);
   players.forEach((p,k)=>{p.x=6;p.z=-6+k});
-  Object.assign(players[i],{x:-3.3,z:11.82,yaw:0,pitch:-.095,w:0,punch:0});
-  Object.assign(players[j],{x:-3.3,z:8,yaw:Math.PI,hp:1});
+  Object.assign(players[i],{x:-12.13,z:1.9,y:0,yaw:0,pitch:-.095,w:0,punch:0});
+  Object.assign(players[j],{x:-12.13,z:-1.9,y:0,yaw:Math.PI,hp:1});
   if(i===1)game.s[players[i].team]=39;
   trace(i,players);
  }`;

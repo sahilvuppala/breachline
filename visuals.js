@@ -1,4 +1,4 @@
-// Breachline V2. Render geometry only. The simulation owns the unmodified arena boxes.
+import {dress,devices} from './scenery.js';
 export async function createVisuals(T,renderer,coarse){
  const PI=Math.PI,V=T.Vector3,white='#ffffff',iron='#535f6b',rubber='#293038',bronze='#dc8950';
  const scans=['wall','cement','cedar','steel','snow','paving','road','stone'];
@@ -88,20 +88,20 @@ export async function createVisuals(T,renderer,coarse){
     // Crop out the foreground of the panorama. Repeat a mirrored skyline around the arena.
     const u=uv.getX(i),v=uv.getY(i);
     uv.setXY(i,night?.332+Math.abs((u*4)%2-1)*.426:.42+Math.abs((u*2)%2-1)*.56,
-     Math.min(.992,Math.max(.51,.51+(v-.5)*(night?.74:.65))));
+     Math.min(.992,Math.max(night?.51:.08,.51+(v-.5)*(night?.74:.65))));
    }
   }
   const skyMesh=new T.Mesh(dome,new T.MeshBasicMaterial({map:sky,side:T.BackSide,fog:false,color:night?0x889aca:0xffffff,depthWrite:false}));
   // Let the depth buffer reject hidden sky pixels after the opaque geometry.
   skyMesh.renderOrder=5;scene.add(skyMesh);
-  scene.fog=new T.FogExp2([0xa5b6c1,0xe4d7c8,0xc6ddec,0x433556][id],[.014,.012,.008,.014][id]);
-  const sun=new T.DirectionalLight([0xffeed8,0xffe7c5,0xfff7ed,0x8cb5ff][id],[4.3,3.65,2.8,1.8][id]);
-  sun.position.set(...[[12,32,17],[-26,30,19],[-30,35,16],[10,30,12]][id]);
-  const span=[22,30,41,26][id];
+  scene.fog=new T.FogExp2([0xa5b6c1,0xe4d7c8,0xc6ddec,0x433556,0xffc499][id],[.014,.012,.008,.014,.012][id]);
+  const sun=new T.DirectionalLight([0xffeed8,0xffe7c5,0xfff7ed,0x8cb5ff,0xffdbad][id],[4.3,3.65,2.8,1.8,3.9][id]);
+  sun.position.set(...[[12,32,17],[-22,32,18],[-30,35,16],[10,30,12],[-23,26,12]][id]);
+  const span=[22,30,41,26,35][id];
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.15,far:110});
   sun.castShadow=true;sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
   sun.shadow.bias=-.00017;sun.shadow.normalBias=.024;
-  const hemi=new T.HemisphereLight([0xc9e1ff,0xc8dfff,0xbdd9ff,0x99bfff][id],[0xb5a78f,0xd9b99b,0xd3e0eb,0xff859c][id],[1.62,1.77,1.84,1.36][id]);
+  const hemi=new T.HemisphereLight([0xc9e1ff,0xc8dfff,0xbdd9ff,0x99bfff,0xc9ebff][id],[0xb5a78f,0xd9b99b,0xd3e0eb,0xff859c,0xec8963][id],[2.12,1.77,1.84,1.36,1.67][id]);
   const bounce=new T.DirectionalLight(night?0xff678a:0xb4dfff,night?1.24:.48);
   bounce.position.set(-5,4,-9);scene.add(sun,hemi,bounce);
   const batches=new Map(),unit=new T.BoxGeometry(),color=new T.Color();
@@ -211,7 +211,7 @@ export async function createVisuals(T,renderer,coarse){
      slab('trim',wood?'#76634a':iron,s*(w/2-.062),h/2,.115,h,.09,-.01);
     }
     if(cargo){
-     if(nx){
+     if(!nx){
       for(let u=-w/2+.22;u<w/2-.15;u+=.31){
        const path=[[-.096,-.025],[-.066,.01],[.066,.01],[.096,-.025]];
        for(let j=0;j<3;j++){
@@ -271,94 +271,12 @@ export async function createVisuals(T,renderer,coarse){
    if(!cargo)for(const s of [-1,1])metal(wood?'#72573d':rubber,x+w*.31*s,b.y1-.023,z,.138,.06,d);
    if(pod)block('snow','#e5f5ff',x,b.y1-.008,z,w-.08,.055,d-.09,.024);
   }
-  function warehouse(b){
-   const {type,x,y,z,w,h,d}=b;
-   if(type==='beam'||type==='steel'){
-    const along=w>h&&w>d;
-    if(h>w&&h>d){
-     metal(iron,x,y,z,w*.23,h,d);
-     for(const s of [-1,1])metal(iron,x,y,z+s*d*.42,w,h,d*.16);
-    }else{
-     metal(iron,x,y,z,along?w:w*.21,h,along?d*.21:d);
-     for(const s of [-1,1])metal('#3e4a55',x,y+s*h*.42,z,w,h*.16,d);
-    }
-   }else if(type==='lamp'){
-    metal(iron,x,y+.035,z,w,.1,.35);
-    block('light','#ffedd1',x,y-.035,z,w-.12,.04,.28);
-    halo([x,y-.14,z],3.8,'#ffeac8',.27);
-   }else if(type==='window'){
-    block('clerestory',white,x,y,z,w,h,d);
-    faces(b,({w,slab,nx,nz})=>{
-     if(w<1||nx*x+nz*z>0)return;
-     for(let u=-w/2;u<=w/2;u+=1.08)slab('trim',iron,u,h/2,.056,h,.085);
-     for(const y of [.06,h*.47,h-.06])slab('trim',iron,0,y,w,.064,.09);
-    });
-   }else if(type==='pillar'){
-    block('wall','#d1d7d7',x,y,z,w,h,d,.065);
-    for(const [y,height,col] of [[.31,.62,iron],[1.72,.63,'#e89139'],[2.14,.073,'#f0c573'],[5.57,.34,iron]]){
-     block('steel',col,x,y,z,w+.012,height,d+.012,.056);
-    }
-    for(const s of [-1,1])for(const q of [-1,1])metal('#646d70',x+s*.742,y,z+q*.742,.09,h,.09);
-   }else if(type==='roof')block('steel','#77818a',x,y,z,w,h,d);
-   else if(type==='shutter'){
-    block('steel','#6c8089',x,y,z,w,h,d);
-    for(let j=0;j<21;j++)metal(iron,x,.14+j*.21,z,w,.026,d+.027);
-   }else if(type==='wall')block('wall','#c3cbd0',x,y,z,w,h,d);
-   else{
-    block('wall','#a6b0b0',x,y,z,w,h,d);
-    faces(b,({w,nx,nz,sign,slab})=>{
-     if(w<1||nx*x+nz*z>0)return;
-     slab('steel','#b06433',0,.84,w,1.68);
-     sign(type.startsWith('sector')?Number(type.at(-1))-1:type==='signA'?2:3,0,h*.6,2.85,2.74);
-    });
-   }
-  }
-
-
   function arch(x,y,z,inner,r,depth,stone,n=15){
    const at=(s,rad,d)=>[x+Math.cos(s)*rad,y+Math.sin(s)*rad,z+d];
    for(let i=0;i<n;i++){
     const a=(i+.009)*PI/n,t=(i+.991)*PI/n,d=depth/2+(i===(n-1)/2?.034:0);
     for(const s of [-d,d])quad('stone',stone,at(a,inner,s),at(a,r,s),at(t,r,s),at(t,inner,s));
     for(const q of [inner,r])quad('stone',stone,at(a,q,-d),at(a,q,d),at(t,q,d),at(t,q,-d));
-   }
-  }
-  function masonry(b){
-   const {type,x,y,z,w,h,d,y0}=b;
-   if(h===.24)return;
-   if(type==='banner'){
-    block('stone','#b39b70',x,y,z,w,h,d,.032);
-    faces(b,({w,h,panel,slab})=>{
-     if(w<1)return;
-     panel('banner',white,0,h/2,w*.68,h*.96,.024);
-     slab('trim','#684d38',0,h-.055,w*.84,.1,.1);
-    });
-   }else if(type==='gate'){
-    if(y0>0){
-     block('stone','#d2ba98',x,y,z,w,h,d);
-     arch(x,2.33,z,1.39,1.92,d+.12,'#fff3dd');
-     for(const s of [-1,1]){
-      metal('#99775c',x+s*1.64,2.34,z,.69,.144,d+.21);
-      block('stone','#e6d3b5',x+s*1.64,1.14,z,.47,2.28,d+.09,.055);
-     }
-    }else{
-     block('cedar','#764f36',x,y,z,w,h,d);
-     for(const i of [-1,1])for(const y of [.54,2.7,4.39])metal('#3b312a',x+i*w/4,y,z,w/2-.08,.14,d+.07);
-     arch(x,1.78,z,3.12,3.62,d+.14,'#ebcb9c',23);
-    }
-   }else{
-    block(type==='cap'?'wall':'stone',type==='cap'?'#dbbca4':'#fff5dc',x,y,z,w,h,d,w<9?.038:0);
-    if(h>2.4){
-     for(const [a,dh] of [[.24,.43],[h-.15,.26]])
-      block('wall','#d7bfa6',x,y0+a,z,w+.04,dh,d+.04,.045);
-    }
-    if(h===9){
-     for(const a of [-1,0,1]){
-      const px=x+a*1.45;
-      block('cedar','#47332c',px,7.34,z,.82,1.64,d+.06);
-      arch(px,8.05,z,.41,.62,d+.12,'#ebc898',9);
-     }
-    }
    }
   }
   function facility(b){
@@ -387,14 +305,7 @@ export async function createVisuals(T,renderer,coarse){
      const u=(j+.5)*step-w/2;
      if(j>0)slab('trim',base?iron:'#768695',u-step/2,h*.5,base?.11:.028,h,.072,-.022);
      if(base){line(u-step*.4,.55,u+step*.4,h-.45,0,.079,iron);continue}
-     const door=!bridge&&j===Math.floor(count/2)&&count>=3;
-     if(door){
-      slab('trim',rubber,u,1.26,step-.17,2.52,.048);
-      slab('steel','#69747e',u,1.18,step-.32,2.35,.056);
-      panel('glass','#afc6db',u,1.75,step-.55,.38,.04);
-      slab('light','#fff2bb',u,2.42,step-.33,.057,.075);
-      slab('trim',bronze,u-.27,1.03,.28,.055,.089);
-     }else{
+     {
       slab('trim','#283545',u,(low+high)/2,step-.076,high-low,.063,-.009);
       panel('glass','#b8dbf6',u,(low+high)/2,step-.19,high-low-.16,.028);
       slab('trim',iron,u,high-.27,step-.11,.05,.079);
@@ -470,7 +381,7 @@ export async function createVisuals(T,renderer,coarse){
   const flares=[];
   function halo(pos,size,col,strength){flares.push({pos,col,strength:strength*Math.min(1,size/2.8)})}
   function gantries(){
-   for(let z=-12;z<=12;z+=4){
+   for(let z=-9;z<=9;z+=3){
     metal('#303b44',0,7.52,z,25.8,.18,.185);
     for(let i=-12;i<13;i++)pipe([i,7.52+(i&1),z],[i+1,8.52-(i&1),z],.087,'#3e4951','trim',4);
     for(const x of [-8,0,8]){
@@ -481,7 +392,7 @@ export async function createVisuals(T,renderer,coarse){
     }
    }
    for(const s of [-1,1]){
-    for(const y of [4.78,5.07])pipe([12.68*s,y,-14.76],[12.68*s,y,14.76],.105,y<5?'#a13d1d':iron);
+    for(const y of [4.78,5.07])pipe([13.68*s,y,-10.75],[13.68*s,y,10.75],.105,y<5?'#a13d1d':iron);
     for(const x of [4,10.45]){
      pipe([x*s,7.29,-15],[x*s,7.29,15],.095,'#bd5123');
      for(let z=-12;z<=12;z+=4)metal('#455363',x*s,7.394,z,.257,.35,.095);
@@ -507,15 +418,9 @@ export async function createVisuals(T,renderer,coarse){
       metal('#4d4139',x,h+1.55,z,1.04,1.41,3.01);
      }
     }
-    for(const a of [-1,1]){
-     for(let j=0;j<26;j++){
-      const x=a*(5.71+rand()*6.45),z=s*12.93,h=.28+rand()*1.22;
-      poly('ivy',[[x-.4,5.29-h,z],[x+.4,5.29-h,z],[x+.4,5.29,z],[x-.4,5.29,z]],white);
-     }
-    }
     for(let j=-6;j<=6;j++){
      for(const [x,z] of [[s*(19+rand()*4),j*3.8],[j*3.3,s*(25+rand()*3)]]){
-      const y=4.3+rand()*3,h=5+rand()*7;
+      const y=-.35,h=7+rand()*5;
       for(const a of [0,PI/2]){
        const p=(u,v)=>[x+u*Math.cos(a),v,z+u*Math.sin(a)];
        poly('tree',[p(-1.6,y),p(1.6,y),p(1.6,y+h),p(-1.6,y+h)],white);
@@ -546,7 +451,7 @@ export async function createVisuals(T,renderer,coarse){
   }
   function streets(){
    for(const s of [-1,1])for(const a of [-1,1]){
-    const at=t=>[s*(1.6+15*t),7.4-1.58*Math.sin(t*PI),a*(.7+9.5*t)];
+    const at=t=>[s*(1.6+15*t),9.6-1.25*Math.sin(t*PI),a*(.7+9.5*t)];
     for(let j=0;j<16;j++){
      const p=at(j/16);pipe(p,at((j+1)/16),.026,rubber,'trim',4);
      if(j%2===0)continue;
@@ -569,13 +474,8 @@ export async function createVisuals(T,renderer,coarse){
     }
    }
   }
-  for(const b of m.boxes){
-   if(b.type==='floor')continue;
-   if(['crate','box','rescue','cargo','fan'].includes(b.type))freight(b);
-   else [warehouse,masonry,facility,market][id](b);
-  }
-  [gantries,arcade,ridge,streets][id]();
-
+  dress(m,{block,quad,poly,pipe,faces,sign:graphics,metal,arch,facility,market,freight,halo,rand});
+  [gantries,arcade,ridge,streets,()=>{}][id]();
 
   function foliage(tree){
    return canvas(256,512,(c,r)=>{
@@ -672,7 +572,7 @@ export async function createVisuals(T,renderer,coarse){
    });
   }
   // AO, markings and coloured bounce in one map aligned to the play surface.
-  const floorKey=['cement','paving','snow','road'][id],S=1024;
+  const floorKey=['cement','paving','snow','road','cement'][id],S=1024;
   const ground=canvas(S,S,(c,r)=>{
    c.translate(S/2,S/2);c.scale(S/(2*m.sx),S/(2*m.sz));
    r(-m.sx,-m.sz,2*m.sx,2*m.sz,night?'#7084a6':cold?'#f5fcff':'#f4f4f1');
@@ -706,7 +606,7 @@ export async function createVisuals(T,renderer,coarse){
      g.addColorStop(0,b.type==='aqua'?'#13cbff':b.type==='slats'?'#ff8434':'#ff1597');g.addColorStop(1,'transparent');
      c.globalCompositeOperation='lighter';r(b.x-6,b.z-6,12,12,g);c.globalCompositeOperation='source-over';
     }
-    if(b.type==='floor'||b.y0>0)continue;
+    if(b.deck||b.dynamic||b.y0>0)continue;
     if(cold){
      for(let j=0;j<56;j++){
       const dx=(rand()-.5)*(b.w+.44),z=b.z+(rand()-.5)*(b.d+.38);
@@ -758,7 +658,7 @@ export async function createVisuals(T,renderer,coarse){
    if(full&&!glass)mat.normalMap=tex[key+'-nr'];
    // Only shader source changes need distinct programs. Lights, textures and
    // uniforms stay per material, including between arenas.
-   mat.customProgramCacheKey=()=>[glass?'glass':metal?'metal':'wall',full,floor?night?'road':cold?'snow':'floor':''].join('/');
+   mat.customProgramCacheKey=()=>[glass?'glass':metal?'metal':'wall',full,floor?night?'road':cold?'snow':'floor'+id:''].join('/');
    mat.onBeforeCompile=s=>{
     s.uniforms.skyLight={value:sky};s.uniforms.groundTint={value:ground};
     s.uniforms.puddle={value:refl?.texture||null};s.uniforms.reflectionStrength=reflectionStrength;
@@ -803,6 +703,12 @@ export async function createVisuals(T,renderer,coarse){
   }
 
 
+  for(const b of m.floors)if(b.type==='floor'){
+   const {x0,x1,z0,z1,x,z,w,d}=b;
+   const top=[[x0,0,z1],[x1,0,z1],[x1,0,z0],[x0,0,z0]];
+   poly('terrain',top,id===4?'#877f76':white,top.map(([x,y,z])=>[x/tiling[floorKey],-z/tiling[floorKey]]));
+   if(cold||id===4)block('cement',cold?'#747d89':'#463b37',x,-2.01,z,w,4,d);
+  }
   const switches=[];
   for(const {key,p,n,u,c,idx,near} of batches.values()){
    const geo=new T.BufferGeometry();
@@ -811,21 +717,13 @@ export async function createVisuals(T,renderer,coarse){
    geo.setAttribute('normal',new T.BufferAttribute(Int16Array.from(n,x=>Math.round(x*32767)),3,true));
    geo.setAttribute('color',new T.Float32BufferAttribute(c,3));
    geo.setIndex(idx);
-   const rich=finish(key,true),cheap=tex[key]||key==='glass'||key==='trim'?finish(key,false):rich;
+   const rich=key==='terrain'?finish(floorKey,true,true):finish(key,true),cheap=key==='terrain'?finish(floorKey,false,true):tex[key]||key==='glass'||key==='trim'?finish(key,false):rich;
    const mesh=new T.Mesh(geo,rich);
    if(key==='trim'||key==='glass'||key==='sign')mesh.renderOrder=-1;
-   mesh.castShadow=!['light','sign','rock','ivy','facade','glass'].includes(key);
+   mesh.castShadow=!['terrain','light','sign','rock','ivy','facade','glass'].includes(key);
    mesh.receiveShadow=true;scene.add(mesh);switches.push([mesh,rich,cheap,near]);
    if(night&&['sign','light','kitchen','curtain','paper'].includes(key))mirrored.add(new T.Mesh(geo,rich));
   }
-  const floor=new T.PlaneGeometry(2*m.sx,2*m.sz).rotateX(-PI/2);
-  const uv=floor.attributes.uv;
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2*m.sx/tiling[floorKey],uv.getY(i)*2*m.sz/tiling[floorKey]);
-  floor.setAttribute('color',new T.Float32BufferAttribute(Array(12).fill(1),3));
-  // Ground contact shadows and tracks must not appear on snow-covered roofs.
-  const rich=finish(floorKey,true,true),cheap=finish(floorKey,false,true);
-  const groundMesh=new T.Mesh(floor,rich);groundMesh.receiveShadow=true;
-  scene.add(groundMesh);switches.push([groundMesh,rich,cheap]);
   const lights=new T.Group();scene.add(lights);
   if(flares.length){
    const geom=new T.BufferGeometry(),pos=[],rgb=[];
@@ -836,6 +734,7 @@ export async function createVisuals(T,renderer,coarse){
   // Static arena transforms never need rebuilding during a match.
   scene.updateMatrixWorld(true);
   scene.traverse(o=>{if(o.isMesh){o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false}});
+  devices(m,T,scene,canvas,tex);
   let lastShadow,previousDetail,previousLighting;
   m.configure=settings=>{
    const size={Off:0,Low:512,Medium:1024,High:2048,Ultra:4096}[settings.shadow];
@@ -876,7 +775,7 @@ export async function createVisuals(T,renderer,coarse){
     renderer.setRenderTarget(refl);renderer.clear();renderer.render(mirrored,camera);renderer.setRenderTarget(null);
    }
   };
-  m.scene=scene;m.walls=m.boxes.filter(b=>b.y1>0);
+  m.scene=scene;
  }
  return {build,configure};
 }

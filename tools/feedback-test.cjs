@@ -19,8 +19,8 @@ function hooks(){
  }
  function aim(i,j,w){
   players.forEach((p,k)=>{if(k!==i&&k!==j){p.x=6;p.z=-6+k}});
-  Object.assign(players[i],{x:-3.3,z:11.82,yaw:0,pitch:-.095,w,punch:0});
-  Object.assign(players[j],{x:-3.3,z:8,yaw:Math.PI,hp:1});
+  Object.assign(players[i],{x:-12.13,z:1.9,y:0,yaw:0,pitch:-.095,w,punch:0});
+  Object.assign(players[j],{x:-12.13,z:-1.9,y:0,yaw:Math.PI,hp:1});
   actors[j]&&(actors[j].remote=null);
  }
  function fire(i,j,w){
