@@ -8,9 +8,9 @@ const peer=process.env.PEER_JS||require.resolve('peerjs/dist/peerjs.min.js');
 const target=process.argv[2]||'shots',v=process.argv[3]||'v3';
 const base=path.join(__dirname,'..'),out=path.resolve(process.env.BENCH_OUT||'bench-results');
 fs.mkdirSync(out,{recursive:true});
-assert(['active','bench','network','worker','input','shots'].includes(target));
-const read=f=>v==='v3'?fs.readFileSync(path.join(base,f),'utf8'):cp.execFileSync('git',['show','20dd44b:'+f],{cwd:base,encoding:'utf8'});
-const active=target==='active';
+assert(['runtime','gpu','routes','hud','active','bench','network','worker','input','shots'].includes(target));
+const read=f=>v!=='v24'&&v!=='baseline'?fs.readFileSync(path.join(base,f),'utf8'):cp.execFileSync('git',['show',(v==='baseline'?'d740f22':'20dd44b')+':'+f],{cwd:base,encoding:'utf8'});
+const active=target==='active'||target==='routes';
 let setup;
 if(target==='network'||target==='worker'){
 // Local development relay for PeerJS offer/answer and ICE.
@@ -42,8 +42,8 @@ async function open(b,width=1280,height=720,touch=false,network=false){
  const p=await b.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch});
  p.setDefaultTimeout(12000);
  p.on('pageerror',e=>{err.push(e.stack);console.error(e.stack)});p.on('console',m=>{if(m.type()==='error'){err.push(m.text());console.log(m.text().slice(0,900))}});
- await p.addInitScript(q=>{localStorage.setItem('breachline.graphics.v1',JSON.stringify({preset:q,adaptive:false,metrics:false,fpsCap:'Uncapped'}))},network?'Low':'High');
- if(active)await p.addInitScript(()=>{let seed=872;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
+ await p.addInitScript(q=>{if(!localStorage.getItem('breachline.graphics.v1'))localStorage.setItem('breachline.graphics.v1',JSON.stringify({preset:q,adaptive:false,metrics:false,fpsCap:'Uncapped'}))},network?'Low':'High');
+ if(active)await p.addInitScript(()=>{let seed=872;window.reseed=n=>seed=n;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
  if(network)await setup(p);
  await p.route('**/*',r=>{
   const f=new URL(r.request().url()).pathname.slice(1),js={contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}};
@@ -52,14 +52,25 @@ async function open(b,width=1280,height=720,touch=false,network=false){
   if(new URL(r.request().url()).hostname!=='127.0.0.1')return r.continue();
   if(f.startsWith('assets/'))return r.fulfill({contentType:'image/webp',path:path.join(base,f)});
   if(f.endsWith('.js'))return r.fulfill({...js,body:read(f)});
-  const ext=`window.probe={selectMap,playFrame,preview,me,foe,step,pad,advance,keys,taps,binds,localCommand,layoutHUD,enterGame,renderer,graphics,pressInput,showPanel,applyState,capture,chooseSize,begin,now,think,get mapId(){return mapId},get players(){return players},get game(){return game},get arena(){return arena},toMenu,get role(){return role},get locked(){return locked},
+  const ext=`window.probe={T,world,showShot,
+ squad(i,ffa){
+  if(game)toMenu();selectMap(i);role='host';locked=true;freeMode=ffa;teamRace=!ffa;
+  lineup=Array.from({length:6},(_,i)=>({id:i,team:i%2,name:'Seat '+i,ai:false,skins:[i%6,1,2]}));
+  begin();advance(3.01);game.t=12;game.safe.fill(0);
+  players.forEach((p,i)=>Object.assign(p,{x:[-6,14,0,-8,-2,6][i],z:[-3,-4,1,9,-4,10][i]}));
+  players[4].y=arena.H;
+ },
+ get ping(){return ping},renderDue,selectMap,playFrame,preview,me,foe,step,pad,advance,keys,taps,binds,localCommand,layoutHUD,enterGame,renderer,graphics,pressInput,showPanel,applyState,capture,chooseSize,begin,now,think,get mapId(){return mapId},get players(){return players},get game(){return game},get arena(){return arena},toMenu,get role(){return role},get locked(){return locked},
  setup(i){if(game)toMenu();selectMap(i);role='bot';locked=true;begin();game.phase='live';game.t=63;syncPhase();frozen=true;clock=1.2;renderer.info.autoReset=false},
  play(i,dt=1/60){renderer.info.reset();const p=me();look=p.yaw=p.startYaw+.5*Math.sin(i*Math.PI/60);playFrame(dt,dt,now(),true);return [renderer.info.render.calls,renderer.info.render.triangles]},
- at(x,z,y=0,yaw=0,pitch=0){Object.assign(me(),{x,z,y,yaw,pitch});look=yaw;tilt=pitch},
+ at(x,z,y=0,yaw=0,pitch=0){Object.assign(me(),{x,z,y,yaw,pitch,startYaw:yaw});look=yaw;tilt=pitch},
  run(on){frozen=!on;locked=true;showPanel(null)},end(){game.phase='end';game.winner=0;game.s=[5,0];syncPhase();snapshot();openBallot()},
  netmap(i){selectMap(i);broadcastLobby(true)}, tick(dt){playFrame(dt,dt,now(),false)},get bot(){return bot}};
  `;
-  const html=read('index.html').replace('lastFrame=now();frame();',ext+(network?'lastFrame=now();frame();':'lastFrame=now();'));
+  let src=read('index.html');
+  if(target==='runtime')src=src.replace(' sampleFrames(t);',' window.drawCount++;sampleFrames(t);')
+   .replace('lastFrame=now();frame();','window.drawCount=0;window.idleDone=()=>!preparation;lastFrame=now();frame();');
+  const html=src.replace('lastFrame=now();frame();',ext+(network||target==='runtime'?'lastFrame=now();frame();':'lastFrame=now();'));
   if(network){
    index=html;if(!served){served=true;require('node:http').createServer((req,res)=>{const f=req.url.slice(1);if(['world.js','levels.js','navigation.js','arena.js','match-worker.js','three.module.js'].includes(f)){
     res.writeHead(200,{'Content-Type':'text/javascript'});
@@ -76,12 +87,51 @@ const write=(n,data)=>fs.writeFileSync(path.join(out,n),data);
 (async()=>{
  const b=await chromium.launch({channel:'msedge',args:['--enable-gpu','--use-angle=d3d11']});
  try{
- if(target==='bench'||active){
+ if(target==='runtime'){
+  const p=await open(b,1280,720);
+  if(await p.evaluate(()=>navigator.deviceMemory>4))await p.waitForFunction(()=>idleDone(),null,{timeout:45000});
+  console.log('idle preparation complete',await p.evaluate(()=>idleDone()));
+  for(const cap of [30,60,120,'Uncapped']){
+   const measured=await p.evaluate(async cap=>{
+    probe.setup(1);probe.run(true);
+    const el=document.querySelector('#fpsCap');el.value=String(cap);el.dispatchEvent(new Event('input'));
+    await new Promise(r=>setTimeout(r,350));
+    const t=performance.now(),start=drawCount;
+    await new Promise(r=>setTimeout(r,1600));
+    return (drawCount-start)*1000/(performance.now()-t);
+   },cap);
+   console.log('cap',cap,'rendered',measured);
+   assert(measured>0&&(cap==='Uncapped'||measured<=cap+2));
+  }
+  await p.close();
+  const q=await open(b,344,882,true);
+  await q.evaluate(()=>{probe.setup(3);probe.run(true)});
+  for(const [width,height] of [[717,901],[901,717],[344,882]]){
+   await q.setViewportSize({width,height});await q.waitForTimeout(350);
+   const ok=await q.evaluate(()=>{
+    const m=document.getElementById('minimap').getBoundingClientRect();
+    return probe.mapId===3&&m.width>50&&m.right<=innerWidth&&m.bottom<=innerHeight&&
+     [...document.querySelectorAll('#touchDeck .hudItem')].every(e=>{
+      const r=e.getBoundingClientRect();return !r.width||r.left>=m.right||r.right<=m.left||r.top>=m.bottom||r.bottom<=m.top;
+     });
+   });
+   assert(ok);console.log('in-match resize',width,height);
+  }
+ }
+ if(target==='gpu'){
+  const p=await open(b,1920,1080);
+  await require('./gpu.cjs')(p);
+ }
+ if(target==='routes'){
+  const p=await open(b,1920,1080);
+  const data=await require('./routes.cjs')(p,b.version());
+  write('routes-'+v+'-'+(process.argv[4]||'1')+'.json',JSON.stringify(data))
+ }else if(target==='bench'||active){
   const p=active?await open(b,1920,1080):await open(b);
   const data=await p.evaluate(()=>{const gl=probe.renderer.getContext();return {gpu:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),settings:probe.graphics,size:[gl.drawingBufferWidth,gl.drawingBufferHeight]}});
   data.edge=b.version();console.log(v,data);data.maps=[];
   const count=+(process.argv[4]||120);
-  for(let i=0;i<(v==='v3'?5:4);i++){
+  for(let i=0;i<(v==='v24'?4:5);i++){
    const r=await p.evaluate(async([i,count,active])=>{
     probe.setup(i);if(active)probe.run(true);probe.me().startYaw=probe.me().yaw;
     const next=()=>new Promise(requestAnimationFrame);
@@ -98,6 +148,7 @@ const write=(n,data)=>fs.writeFileSync(path.join(out,n),data);
   }
   write((active?'active-':'')+v+'-'+(process.argv[5]||'test')+'.json',JSON.stringify(data))
  }
+ if(target==='hud')await require('./hud-test.cjs')(await open(b),out);
  if(target==='shots'){
  const p=await open(b);
  for(let i=0;i<5;i++){
@@ -121,7 +172,7 @@ const write=(n,data)=>fs.writeFileSync(path.join(out,n),data);
  }
  }
  if(target==='input'){
- for(const [w,h,touch] of [[1280,720,false],[812,375,true],[390,844,true],[717,901,true],[740,740,true],[344,882,true]]){
+ for(const [w,h,touch] of [[1280,720,false],[812,375,true],[390,844,true],[717,901,true],[740,740,true],[344,882,true],[568,320,true],[1024,768,true]]){
  const p=await open(b,w,h,touch);
  if(w===740)await p.evaluate(()=>{Object.defineProperty(window,'getWindowSegments',{configurable:true,value:()=>[{x:0,y:0,width:359,height:740},{x:381,y:0,width:359,height:740}]});Object.defineProperty(window,"viewport",{configurable:true,value:{segments:window.getWindowSegments()}});dispatchEvent(new Event("resize"))});
  const hit=async s=>touch?p.tap(s):p.click(s);
@@ -131,15 +182,21 @@ const write=(n,data)=>fs.writeFileSync(path.join(out,n),data);
   await p.evaluate(i=>{probe.setup(i);probe.run(true);probe.tick(1/60)},id);
   const report=await p.evaluate(()=>{
    const hud=document.querySelector('#hud').getBoundingClientRect(),buttons=[...document.querySelectorAll('#touchDeck .hudItem')].filter(n=>n.offsetWidth).map(b=>[b.id,b.getBoundingClientRect()]);
-   return {map:probe.mapId,width:hud.width,outside:buttons.filter(([,r])=>r.left<hud.left-1||r.top<hud.top-1||r.bottom>hud.bottom+1||r.right>hud.right+1).map(([id])=>id)}});
-  assert.deepEqual(report.outside,[]);if(w===740)assert(report.width<=360);
+   const m=document.getElementById('minimap')?.getBoundingClientRect();
+   return {map:probe.mapId,width:hud.width,overlap:buttons.filter(([,r])=>m&&m.right>r.left&&m.left<r.right&&m.bottom>r.top&&m.top<r.bottom).map(([id])=>id),outside:buttons.filter(([,r])=>r.left<hud.left-1||r.top<hud.top-1||r.bottom>hud.bottom+1||r.right>hud.right+1).map(([id])=>id)}});
+  assert.deepEqual(report.overlap,[],w+' '+JSON.stringify(report));assert.deepEqual(report.outside,[]);if(w===740)assert(report.width<=360);
   if(id===0){
    await p.evaluate(()=>{probe.at(-7.72,0,0,Math.PI/2);probe.play(0);probe.run(true)});
    if(touch)await hit('#useBtn');else await p.keyboard.press('KeyE');
    await p.evaluate(()=>{for(let j=0;j<69;j++)probe.tick(1/60)});
-   assert(await p.evaluate(()=>probe.arena.devices[0].amount===1));
+   assert(await p.evaluate(()=>probe.arena.devices[0].amount===1), JSON.stringify(await p.evaluate(()=>[probe.me(),probe.locked,probe.game.phase,probe.arena.devices.map(d=>d.amount)])));
    if(touch){await p.tap('#leap')}else await p.keyboard.press('Space');
    assert(await p.evaluate(()=>{probe.tick(1/60);return probe.me().vy>0}));
+  }
+  if(id===5)assert(report.map>=0&&report.map<4,'random repeated Island');
+  if(id===3||id===4){
+   await p.evaluate(i=>{probe.at(...(i===3?[4.44,3.61,0,-1.45,-.1]:[-8.23,3.1,0,-2.25,-.11]));probe.playFrame(1/60,1/60,probe.now()+.1,true)},id);
+   await p.screenshot({path:path.join(out,'layout-'+w+'-'+id+'.jpg'),quality:92});
   }
   await p.evaluate(()=>probe.toMenu());
  }
@@ -161,7 +218,7 @@ const write=(n,data)=>fs.writeFileSync(path.join(out,n),data);
   await click(p,'#enter');await click(q,'#enter');await Promise.all(pages.map(x=>wait(x,()=>probe.game?.phase==='live')));
   const snapshot=()=>Promise.all(pages.map(x=>x.evaluate(()=>[probe.mapId,probe.players.length,probe.game.ffa,probe.game.tdm])));
   const res=await snapshot();assert.deepEqual(res[0],res[1]);if(map!==5)assert.equal(res[0][0],i);else assert.notEqual(res[0][0],4);
-  console.log('WebRTC',i,res);
+  console.log('WebRTC',i,res,'loopback ping ms',await Promise.all(pages.map(x=>x.evaluate(()=>probe.ping))));
   if(i===0){
    await p.evaluate(()=>Object.assign(probe.players[1],{x:7.9,z:.25}));
    await q.waitForSelector('#useBtn');await q.tap('#useBtn');

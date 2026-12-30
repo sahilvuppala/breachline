@@ -1,5 +1,5 @@
 import {inside,overlap,surfaceAt,nearby} from './world.js';
-const horizontal=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const horizontal=(a,b)=>Math.sqrt((a.x-b.x)**2+(a.z-b.z)**2);
 const climb=(a,b)=>Math.abs(a.y-b.y);
 const distance=(a,b)=>horizontal(a,b)+climb(a,b);
 // Use the same standing clearance as the cylinder. Treads overlap a foot
@@ -33,20 +33,25 @@ export function graph(m){
  m.fixed=m.walls.filter(b=>!b.dynamic);
  // Local candidates keep long sightline and path checks independent of distant buildings.
  m.cells=new Map();
- for(const [key,items] of [['floors',m.floors],['walls',m.fixed]])for(const b of items){
+ for(const [key,items] of [['floors',m.floors],['walls',m.fixed],['boxes',m.boxes]])for(const b of items){
   for(let x=Math.floor((b.x0-.4)/3);x<=Math.floor((b.x1+.4)/3);x++){
    for(let z=Math.floor((b.z0-.4)/3);z<=Math.floor((b.z1+.4)/3);z++){
     const cell=x*100+z;
-    if(!m.cells.has(cell))m.cells.set(cell,{floors:[],walls:[]});
+    if(!m.cells.has(cell))m.cells.set(cell,{floors:[],walls:[],boxes:[],nodes:[]});
     m.cells.get(cell)[key].push(b);
    }
   }
  }
+ // Keep collision order and dynamic box references, including the lift gates.
+ for(const cell of m.cells.values())cell.solids=cell.boxes.filter(b=>b.dynamic||b.y1>0);
  const nodes=m.nodes=[],grid=new Map();
  function link(n,q){n.links.push(q);q.links.push(n)}
  // Retain one node per walkable layer at each sample, including underpasses.
  for(let x=.25-m.sx;x<m.sx;x+=.5)for(let z=.25-m.sz;z<m.sz;z+=.5){
-  const heights=new Set(m.floors.filter(b=>inside({x,z},b)).map(b=>b.y1)),here=[];
+  const area=m.cells.get(Math.floor(x/3)*100+Math.floor(z/3));
+  if(!area)continue;
+  const heights=new Set(),here=[];
+  for(const b of area.floors)if(inside({x,z},b))heights.add(b.y1);
   grid.set(x*200+z,here);
   for(const y of heights){
    const n=ground(m,x,z,y);
@@ -65,8 +70,10 @@ export function graph(m){
     (y===0||Math.abs(q.x-x)<1.05||Math.abs(q.z-z)<1.05)&&!m.fixed.some(b=>b.y0<y+1.86&&b.y1>y+.01&&overlap((x+q.x)*.5,(z+q.z)*.5,b)))link(n,q);
    nodes.push(n);return n
   });
-  link(...landings);d.landings=landings
+  link(...landings);d.landings=landings;
+  for(const n of nodes)if(!n.lift&&n.y===0&&overlap(n.x,n.z,d.part,.36))n.shaft=d;
  }
+ for(const n of nodes)m.cells.get(Math.floor(n.x/3)*100+Math.floor(n.z/3)).nodes.push(n);
  // Deathmatch respawns stay on connected, dry, stable ground.
  const visited=new Set(),queue=[nearest(m,m.starts[0])];
  for(const n of queue){if(visited.has(n))continue;visited.add(n);for(const q of n.links)if(!visited.has(q))queue.push(q)}
@@ -85,32 +92,43 @@ export function graph(m){
 }
 function nearest(m,p){
  let start,best=Infinity;
- for(const n of m.nodes){
-  const w=(p.x-n.x)**2+(p.z-n.z)**2+4*((p.y||0)-n.y)**2;
-  if(w<best){best=w;start=n}
+ const x=Math.floor(p.x/3),z=Math.floor(p.z/3);
+ const scan=list=>{
+  for(const n of list){
+   const w=(p.x-n.x)**2+(p.z-n.z)**2+4*((p.y||0)-n.y)**2;
+   if(w<best||w===best&&n.id<start.id){best=w;start=n}
+  }
+ };
+ for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++){
+  const cell=m.cells.get(i*100+j);if(cell)scan(cell.nodes);
  }
+ if(best>=9)scan(m.nodes);
  return start;
 }
 export function plan(m,p,target,hide,visible){
  const start=nearest(m,p),goal=nearest(m,target);
- const costs=new Float32Array(m.nodes.length).fill(Infinity),prev=[],heap=[],seen=new Uint8Array(m.nodes.length);
+ // One synchronous search at a time. Paths retain nodes, never this scratch space.
+ const {costs,prev,heap,seen}=m.search??={costs:new Float32Array(m.nodes.length),prev:[],heap:[],seen:new Uint8Array(m.nodes.length)};
+ costs.fill(Infinity);seen.fill(0);prev[start.id]=null;
+ let count=0;
  // Minimum estimated remaining cost first. Skip old entries after a cheaper route wins.
  function push(n,key){
-  let i=heap.length;
+  let i=count++;
+  const entry=heap[i]??{};entry.n=n;entry.key=key;
   while(i){
    const j=(i-1)>>1;if(heap[j].key<=key)break;
    heap[i]=heap[j];i=j;
   }
-  heap[i]={n,key};
+  heap[i]=entry;
  }
  function pop(){
-  const first=heap[0],last=heap.pop();
-  if(heap.length){
+  const first=heap[0],last=heap[--count];heap[count]=first;
+  if(count){
    let i=0;
    for(;;){
     let j=i*2+1;
-    if(j>=heap.length)break;
-    if(j+1<heap.length&&heap[j+1].key<heap[j].key)j++;
+    if(j>=count)break;
+    if(j+1<count&&heap[j+1].key<heap[j].key)j++;
     if(heap[j].key>=last.key)break;
     heap[i]=heap[j];i=j;
    }
@@ -120,7 +138,7 @@ export function plan(m,p,target,hide,visible){
  }
  costs[start.id]=0;push(start,0);
  let end=start;
- while(heap.length){
+ while(count){
   const n=pop();
   if(seen[n.id])continue;seen[n.id]=1;
   if(hide&&distance(n,target)>4&&!visible(n)){end=n;break}
@@ -128,6 +146,10 @@ export function plan(m,p,target,hide,visible){
   if(n===goal)break;
   for(const q of n.links){
    if(seen[q.id])continue;
+   // Street nodes inside a raised car's footprint hit the lower gate.
+   // Keep the call node available for journeys between floors only.
+   if(q.shaft&&(q.shaft.amount||q.shaft.to))continue;
+   if(q.lift&&!q.y&&!n.lift&&(q.lift.amount||q.lift.to)&&!goal.y)continue;
    const price=costs[n.id]+distance(q,n)*(q.tile==='water'?1.35:q.tile==='ice'?1.12:1)+(n.lift&&q.lift?3:0);
    if(price>=costs[q.id]-.0001)continue;
    prev[q.id]=n;costs[q.id]=price;push(q,price+(hide?0:distance(q,goal)));
@@ -139,7 +161,7 @@ export function plan(m,p,target,hide,visible){
 // Robots request devices through the same validated Use channel as players.
 export function steer(m,p,a,u){
  if(p.ride){u.x=u.f=0;u.j=false;return}
- const goal=a.path.find(n=>n.lift),d=nearby(m,p);
+ const goal=m.id===3&&a.path.find(n=>n.lift),d=nearby(m,p);
  if(d&&!d.gate&&d.amount===0&&d.to===0)u.use=true;
  if(d?.gate&&goal?.lift===d&&Math.abs(a.path.at(-1).y-p.y)>2){
   if(Math.abs(p.y-d.part.y1)>.1||d.amount!==d.to){u.f=u.x=0;u.j=false;u.use=d.amount===d.to;return}

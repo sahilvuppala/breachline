@@ -1,8 +1,18 @@
-# Breachline V3 — Arena Duel
+# Breachline V3.1 — Arena Duel
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Play the V1.1 fallback](https://sahilvuppala.github.io/breachline/v1.1.html) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
 Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on five maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## V3.1 · Stability and minimap
+
+The minimap faces north. Your lime arrow points where you face and turns grey when eliminated. Cyan dots show living teammates. A chevron means a teammate is above or below you. In Free for All and VS Bot, only your arrow appears.
+
+The header identifies the current floor. Dashed outlines on the lower level show overhead routes. The upper plan dims the ground below. Gold stair arrows point uphill. Lift numbers show the car's landing and arrows show its direction. Gold lines mark closed doors and shutters. Look for blue pools, pale ice, orange lava and a turquoise cooling spring.
+
+Turn **Show minimap** on or off under **Settings → HUD**. Choose **Edit HUD → Minimap** to drag it, resize it from 70% to 160% or change opacity. Save to keep the adjustment for that input mode and orientation. Visibility is shared across layouts. The map starts on and does not intercept touches during play.
+
+Full lighting now checks depth before shading complex surfaces. Bot searches reuse memory and nearby collision candidates. The update also fixes Island impacts, Killhouse interactions and lift routing. See [V3.1 route benchmarks and regression results](V3.1-validation.md). Existing graphics defaults and match rules are unchanged.
 
 ## V3 · Five arenas
 
@@ -118,7 +128,7 @@ The host chooses the arena before opening a room. All five maps also work in VS 
 | Neon Row | 34 × 26 | Night market, alleys, shops and connected roofs |
 | Volcanic Island | 44 × 34 | Basalt ridge, two lava channels, bridges and cooling spring |
 
-## V3 playtest
+## Historical V3 playtest
 
 All 30 map and mode combinations passed local simulation checks. Two local WebRTC clients agreed on votes and device transitions. Keyboard and emulated touch and foldable layouts passed. Physical phones and real internet conditions remain unverified.
 
@@ -254,7 +264,7 @@ Serve the repository root with a static HTTP server. With Python 3 installed, ru
 
 ## How it works
 
-The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep `visuals.js`, `feedback.js`, `assets/`, `arena.js` and `match-worker.js` alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 original WebP textures and four map previews total about 3.42 MiB. No additional game libraries or paid services are required.
+The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep all root JavaScript modules including `minimap.js`, plus `assets/`, alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 original WebP textures and five map previews total about 3.53 MiB. No additional game libraries or paid services are required.
 
 The renderer uses indexed geometry batches, shared sign artwork, lower-detail distant operators, packed normal and roughness textures, cached soft shadows and contact darkening. Glass samples the sky. Neon Row reflects selected illuminated details at up to 384 × 216 when street reflections are enabled. Surface relief and metal highlights use Three.js standard materials. Collision, movement, bot visibility and shots use the shared V3 layout data. Audio is synthesized with Web Audio.
 

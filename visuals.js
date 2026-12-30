@@ -446,7 +446,16 @@ export async function createVisuals(T,renderer,coarse){
    const flakes=[];
    for(let i=0;i<1050;i++)flakes.push((rand()-.5)*46,rand()*16,(rand()-.5)*60);
    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(flakes,3));
-   m.flurries=new T.Points(geo,new T.PointsMaterial({size:.045,transparent:true,opacity:.74,depthWrite:false}));
+   const snow=new T.PointsMaterial({size:.045,transparent:true,opacity:.74,depthWrite:false});
+   const phase=m.snowPhase={value:0};
+   const positions=geo.attributes.position;
+   for(let i=0;i<positions.count;i++)positions.setY(i,i*7.31%16);
+   snow.onBeforeCompile=s=>{
+    s.uniforms.phase=phase;
+    s.vertexShader='uniform float phase;\n'+s.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\ntransformed.y=mod(position.y-phase,16.0);');
+   };
+   m.flurries=new T.Points(geo,snow);
    m.flurries.frustumCulled=false;scene.add(m.flurries);
   }
   function streets(){
@@ -658,15 +667,16 @@ export async function createVisuals(T,renderer,coarse){
    if(full&&!glass)mat.normalMap=tex[key+'-nr'];
    // Only shader source changes need distinct programs. Lights, textures and
    // uniforms stay per material, including between arenas.
-   mat.customProgramCacheKey=()=>[glass?'glass':metal?'metal':'wall',full,floor?night?'road':cold?'snow':'floor'+id:''].join('/');
+   mat.customProgramCacheKey=()=>[glass?'glass':metal?'metal':'wall',full,floor?night?'road':cold?'snow':'floor':''].join('/');
    mat.onBeforeCompile=s=>{
+    s.uniforms.floorScale={value:new T.Vector2(1/(2*m.sx),-1/(2*m.sz))};
     s.uniforms.skyLight={value:sky};s.uniforms.groundTint={value:ground};
     s.uniforms.puddle={value:refl?.texture||null};s.uniforms.reflectionStrength=reflectionStrength;
     s.vertexShader='varying vec3 arenaPosition; varying vec4 projected;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\narenaPosition=position; projected=gl_Position;');
-    s.fragmentShader='uniform float reflectionStrength; uniform sampler2D skyLight,groundTint,puddle; varying vec3 arenaPosition; varying vec4 projected;\n'+s.fragmentShader;
+    s.fragmentShader='uniform vec2 floorScale; uniform float reflectionStrength; uniform sampler2D skyLight,groundTint,puddle; varying vec3 arenaPosition; varying vec4 projected;\n'+s.fragmentShader;
     if(floor)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
-      vec3 tint=texture2D(groundTint,vec2(.5)+arenaPosition.xz/vec2(${m.sx*2}.0,-${m.sz*2}.0)).rgb;
+      vec3 tint=texture2D(groundTint,vec2(.5)+arenaPosition.xz*floorScale).rgb;
       diffuseColor.rgb*=tint;
       ${night?'totalEmissiveRadiance+=tint*diffuseColor.rgb*1.25;':''}`);
     if(full&&!glass){
@@ -709,17 +719,29 @@ export async function createVisuals(T,renderer,coarse){
    poly('terrain',top,id===4?'#877f76':white,top.map(([x,y,z])=>[x/tiling[floorKey],-z/tiling[floorKey]]));
    if(cold||id===4)block('cement',cold?'#747d89':'#463b37',x,-2.01,z,w,4,d);
   }
-  const switches=[];
+  const switches=[],occluders=[];
+  // Reuse exact positions and transforms. Prime depth before expensive GGX
+  // fragments, without sampling textures, drawing alpha cutouts or casting twice.
+  const depth=new T.MeshBasicMaterial({colorWrite:false});
   for(const {key,p,n,u,c,idx,near} of batches.values()){
    const geo=new T.BufferGeometry();
    geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
    geo.setAttribute('uv',new T.Float32BufferAttribute(u,2));
    geo.setAttribute('normal',new T.BufferAttribute(Int16Array.from(n,x=>Math.round(x*32767)),3,true));
-   geo.setAttribute('color',new T.Float32BufferAttribute(c,3));
+   // Keep HDR values (some tints exceed one) with half-size RGB data.
+   geo.setAttribute('color',new T.Float16BufferAttribute(c.length,3));
+   const rgb=geo.attributes.color.array;
+   for(let i=0;i<c.length;i++)rgb[i]=T.DataUtils.toHalfFloat(c[i]);
    geo.setIndex(idx);
    const rich=key==='terrain'?finish(floorKey,true,true):finish(key,true),cheap=key==='terrain'?finish(floorKey,false,true):tex[key]||key==='glass'||key==='trim'?finish(key,false):rich;
    const mesh=new T.Mesh(geo,rich);
-   if(key==='trim'||key==='glass'||key==='sign')mesh.renderOrder=-1;
+   if(key==='trim'||key==='sign'||key==='light')mesh.renderOrder=-1;
+   // Shade expensive surfaces after nearer opaque cover has populated depth.
+   if(key==='terrain')mesh.renderOrder=2;
+   else if(rich.isMeshStandardMaterial&&idx.length>=36){
+    const mask=new T.Mesh(geo,depth);mask.renderOrder=-3;
+    mask.name='Opaque depth';scene.add(mask);occluders.push(mask);
+   }
    mesh.castShadow=!['terrain','light','sign','rock','ivy','facade','glass'].includes(key);
    mesh.receiveShadow=true;scene.add(mesh);switches.push([mesh,rich,cheap,near]);
    if(night&&['sign','light','kitchen','curtain','paper'].includes(key))mirrored.add(new T.Mesh(geo,rich));
@@ -759,6 +781,7 @@ export async function createVisuals(T,renderer,coarse){
     object.material=high?rich:cheap;
     if(near)object.visible=high;
    }
+   for(const mask of occluders)mask.visible=high;
    lights.visible=detail;
   };
   // Every map uses the same shadow tier. Keep just one GPU depth target,

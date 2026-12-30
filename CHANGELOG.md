@@ -1,5 +1,13 @@
 # Breachline changelog
 
+## V3.1 · Stability and minimap
+
+- Added a north-up minimap built from each arena's actual floors, walls, cover, stairs and zones. It shows the player and living allies only, with floor indicators and live machinery. FFA and solo show only the local arrow.
+- Added visibility in Settings → HUD and position, size and opacity in Edit HUD. Existing layouts, keybinds and graphics choices carry over.
+- Reduced hidden shading in Full lighting, batched elevator details, packed vertex colours, moved snowfall to the GPU and reused collision and pathfinding data.
+- Fixed missing Volcanic Island impact colours and weapon light, ambiguous Use targets in Killhouse and Neon Row bots walking into an empty shaft. Guests send Use immediately. A broken device row no longer partially updates a snapshot.
+- Added route comparisons, local multiplayer checks and HUD regression tests. See [V3.1 validation](V3.1-validation.md).
+
 ## V3 · Five arenas
 
 - Killhouse adds working doors, roller shutters, conveyors and steel catwalks. Press E or tap Use near machinery. Inspect now defaults to I.

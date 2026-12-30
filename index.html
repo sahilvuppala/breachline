@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Breachline V3 — Arena Duel</title>
+<title>Breachline V3.1 — Arena Duel</title>
 <meta name="description" content="Play Team Deathmatch, Free for All or 1v1, 2v2, 3v3 and 4v4 online or practice against a bot across five arenas including Volcanic Island. Play on a phone, tablet or computer with a custom HUD.">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -10 58 58'%3E%3Crect x='-4' y='-10' width='58' height='58' rx='9' fill='%2310151b'/%3E%3Cpath fill='%23c0ff32' d='M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z'/%3E%3C/svg%3E">
@@ -144,6 +144,7 @@ button.on,button.on:hover:enabled{background:#bcff2814;color:var(--lime);border-
 @container ((max-width:720px)){#bindings{grid-template-columns:1fr;gap:18px}#bindings .bind{grid-template-columns:minmax(90px,1fr) repeat(2,minmax(65px,.74fr));gap:4px}}
 #pauseText,#finalScore,#readyText{margin:0 0 24px;color:#cbd3db}
 #finalScore{font-size:25px;color:var(--lime)}
+#minimap{pointer-events:none;border:1px solid #c7e0ed66;border-radius:4px;box-shadow:0 3px 12px #0004}
 #hud{pointer-events:none;text-shadow:0 1px 5px #0009;font-weight:700}
 #board{display:flex;align-items:center;justify-content:center;margin:25px auto 0}
 .side,.clock{display:flex;align-items:center;background:#091017d9;height:52px;border-radius:3px}
@@ -899,9 +900,12 @@ body:not(.reduced) #start:hover svg{translate:4px 0}
 @container (max-width:650px){#candidates{grid-template-columns:repeat(2,minmax(0,1fr))}#menu #arenas .arenaName{font-size:clamp(11px,3.55cqw,18px)}}
 #surfaceStatus{position:absolute;top:62%;left:50%;transform:translateX(-50%);background:#0d1927e8;color:#b8eeff;border-left:3px solid currentColor;padding:6px 12px;font:bold clamp(11px,1.25cqw,17px) var(--mono);text-align:center;pointer-events:none;white-space:pre-line;max-width:70%}
 #surfaceStatus.hot{color:#ffb97e;background:#380f05eb}
-#hud.burning{box-shadow:inset 0 0 7cqw #fb541475}
-body:not(.reduced) #hud.burning{animation:heat .68s infinite alternate}
-@keyframes heat{to{box-shadow:inset 0 0 12cqw #ff68278a}}
+/* Rasterize the two heat extremes once, then let the compositor crossfade. */
+#hud.burning:not(.editPreview):before,#hud.burning:not(.editPreview):after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+#hud.burning:not(.editPreview):before{box-shadow:inset 0 0 7cqw #fb541475}
+body:not(.reduced) #hud.burning:not(.editPreview):after{box-shadow:inset 0 0 12cqw #ff68278a;animation:heat .68s infinite alternate}
+body:not(.reduced) #hud.burning:not(.editPreview):before{animation:heat .68s infinite alternate-reverse}
+@keyframes heat{from{opacity:0}to{opacity:1}}
 #touchDeck #useBtn{border-radius:9px;background:#17251ddb;color:var(--lime);font:bold clamp(11px,1.5cqw,16px) var(--mono)}
 body:not(.editing) #touchDeck #useBtn:not(.available),body.editing #surfaceStatus{visibility:hidden;pointer-events:none}
 </style>
@@ -914,10 +918,10 @@ body:not(.editing) #touchDeck #useBtn:not(.available),body.editing #surfaceStatu
 <canvas id="world"></canvas>
 <div id="menu" class="screen">
 <nav>
-<div class="brand"><svg viewBox="0 0 50 36"><path d="M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z" fill-rule="evenodd"/></svg>BREACHLINE<small>V3</small></div>
+<div class="brand"><svg viewBox="0 0 50 36"><path d="M11 2h38l-9 14-9 1 6-9H17L5 34H0zM19 12h12l-4 6H16zm-5 10h23l-8 12H8z" fill-rule="evenodd"/></svg>BREACHLINE<small>V3.1</small></div>
 <button class="square" id="sound" aria-label="Mute audio"></button>
 <button data-open="locker" aria-label="Armory" title="Armory · Weapon skins and crosshair"><i data-i="scope"></i><span>Armory</span></button>
-<button data-open="notes" aria-label="Patch Notes" title="Patch Notes · V3"><i data-i="notes"></i><span>Patch Notes</span></button>
+<button data-open="notes" aria-label="Patch Notes" title="Patch Notes · V3.1"><i data-i="notes"></i><span>Patch Notes</span></button>
 <button data-open="settings" aria-label="Settings"><i data-i="gear"></i><span>Settings</span></button>
 </nav>
 <main id="setup">
@@ -963,6 +967,7 @@ body:not(.editing) #touchDeck #useBtn:not(.available),body.editing #surfaceStatu
 <div id="surfaceStatus" role="status" hidden></div>
 <div id="board"><div class="side"><span class="tag" id="sideLabel">You</span><b id="our" class="score">0</b></div><div class="clock"><span class="minor" id="round"></span><b id="time"></b></div><div class="side"><span class="tag" id="enemy">BOT</span><b id="their" class="score">0</b></div><div id="teamReadout" hidden><b id="oursAlive"></b> alive / <i id="otherAlive"></i></div></div>
 <div id="watch" hidden></div>
+<canvas id="minimap" aria-label="Minimap, north up"></canvas>
 <div id="ping" hidden></div>
 <div id="killFeed" aria-live="polite"></div>
 <aside id="streak" role="status" hidden><b></b><span></span></aside>
@@ -1085,6 +1090,8 @@ body:not(.editing) #touchDeck #useBtn:not(.available),body.editing #surfaceStatu
 <div class="meterRow"><label>FPS &amp; frame time<input id="metrics" type="checkbox"></label><small>Shows the average in a match. Online ping stays visible.</small></div>
 </section>
 <section id="hudPrefs" hidden>
+<label for="showMap">Show minimap<input type="checkbox" id="showMap" checked></label>
+<p>In Edit HUD, select Minimap to move or resize it. The arrow is you. Cyan dots are teammates, with chevrons for players above or below. Gold marks stairs and machinery.</p>
 <p>Drag readouts and touch controls to move them. Select an item to adjust its size and opacity.</p>
 <p>Each input mode has separate portrait and landscape layouts. Select Touch in Controls to edit touch buttons or swap sides.</p>
 <button data-edit><i data-i="hud"></i>Edit HUD</button>
@@ -1118,6 +1125,16 @@ body:not(.editing) #touchDeck #useBtn:not(.available),body.editing #surfaceStatu
 <div id="notes" class="panel" role="dialog" aria-modal="true" aria-labelledby="notesTitle" hidden>
 <header><h2 id="notesTitle">Patch Notes</h2><button data-close class="closeKit" aria-label="Close patch notes">✕</button></header>
 <div id="releases" tabindex="0">
+<article>
+<h3>V3.1 · Stability and minimap</h3>
+<ul>
+<li>Follow the lime arrow on the north-up map. Only teammates appear in cyan. Chevrons show who is above or below you. Free for All shows just you.</li>
+<li>Floor plans switch as you climb. Gold marks stairs, moving gates and lifts. Blue marks water or ice, orange marks lava.</li>
+<li>Toggle the minimap in Settings → HUD. In Edit HUD, select Minimap to drag it or adjust size and opacity.</li>
+<li>Reduced hidden surface shading, grouped lift details and reused bot pathfinding memory. Graphics presets and FPS limits stay as you set them.</li>
+<li>Fixed Island wall impacts and weapon lighting, overlapping Killhouse Use prompts and bots routing through absent lifts. Online Use commands now leave immediately.</li>
+</ul>
+</article>
 <article>
 <h3>V3 · Five arenas</h3>
 <ul>
@@ -1219,8 +1236,9 @@ body:not(.editing) #touchDeck #useBtn:not(.available),body.editing #surfaceStatu
 <div id="finish" class="panel" hidden><div class="eyebrow"><i data-i="trophy"></i>Match result</div><h2 id="result"></h2><div id="finalScore"></div>
 <div id="finalStats"></div><section id="ballot" hidden><header>Vote for the next map <small id="voted"></small></header><div id="candidates"></div></section><button id="again" class="primary">Rematch</button><button data-leave>Return to menu</button></div>
 </div>
-<div id="loading" class="screen" role="status">BREACHLINE V3  /  LOADING ARENA…</div>
+<div id="loading" class="screen" role="status">BREACHLINE V3.1  /  LOADING ARENA…</div>
 <script type="module">
+import {createMinimap,fitMap} from './minimap.js';
 import {names,layout} from './levels.js';
 import * as world from './world.js';
 import * as nav from './navigation.js';
@@ -1553,9 +1571,7 @@ function atmosphere(m,t){
  const snow=m.flurries;if(!snow)return;
  snow.visible=!reducedMotion&&graphics.effects==='High';
  if(!snow.visible)return;
- const pos=snow.geometry.attributes.position;
- for(let i=0;i<pos.count;i++)pos.setY(i,(i*7.31-(t%16)+16)%16);
- pos.needsUpdate=true;snow.position.x=Math.sin(t*.52)*1.25;
+ m.snowPhase.value=t%16;snow.position.x=Math.sin(t*.52)*1.25;
 }
 function preview(m,time){
  atmosphere(m,time);
@@ -2311,6 +2327,8 @@ function drawSoldier(dt,q,actor,viewer){
  for(const [i,g] of models.entries()){g.root.visible=i===q.w;g.flash.visible=q.hp>0&&actor.flash>0}
  if(q.hp<=0)defeatPose(actor,p,q,dt);
 }
+const gunLight=[0xffecd0,0xffe0b8,0xd9efff,0xffa7ce,0xffd1a8];
+const impactColors=[[0xffbb44,0xfff2ab],[0xd29f67,0xffdfaf],[0x8eceed,0xfaffff],[0x49e8ff,0xffbe76],[0xff8744,0xffd598]];
 function drawGun(p,dt){
  const a=p.ads,h=1-a,k=p.w,g=handguns[k],speed=Math.min(1,Math.hypot(p.vx,p.vz)*.17);
  const reload=clamp(p.load/guns[k].reload,0,1),dip=Math.sin(pi*reload),bob=!reducedMotion&&p.ground?speed*(1-p.slideBlend)*(1+.38*p.runBlend):0;
@@ -2354,7 +2372,7 @@ function drawGun(p,dt){
  for(let i=0;i<3;i++)handguns[i].root.visible=i===k;
  g.flash.visible=flash>0;if(flash>0)g.flash.rotation.z=visualRandom()*6;
  g.flash.scale.setScalar(reducedMotion?.39:.54+.46*flash/.055);
- softbox.color.setHex([0xffecd0,0xffe0b8,0xd9efff,0xffa7ce][arena.id]);
+ softbox.color.setHex(gunLight[arena.id]);
  fireLight.intensity=flash>0?(reducedMotion?.55:2.4):0;fireLight.position.set(.17*h,-.13,-.91);
  kick=approach(kick,0,16,dt);
 }
@@ -2390,7 +2408,9 @@ const chipLimit=128,chips=[],chipPose=new T.Object3D(),chipColor=new T.Color();
 const fragments=new T.InstancedMesh(cube,new T.MeshBasicMaterial(),chipLimit);
 fragments.frustumCulled=false;fragments.count=0;
 fragments.instanceMatrix.setUsage(T.DynamicDrawUsage);
+let liveChips=false;
 function updateChips(dt){
+ if(!liveChips)return;
  let count=0;
  for(const f of chips){
   if((f.left-=dt)<=0)continue;
@@ -2402,7 +2422,7 @@ function updateChips(dt){
   chipPose.updateMatrix();fragments.setMatrixAt(count,chipPose.matrix);
   fragments.setColorAt(count++,chipColor.setHex(f.color));
  }
- fragments.count=count;
+ liveChips=count>0;fragments.count=count;
  if(count){
   fragments.instanceMatrix.needsUpdate=fragments.instanceColor.needsUpdate=true;
   if(fragments.parent!==arena.scene)arena.scene.add(fragments);
@@ -2416,7 +2436,8 @@ function sparks(end,from,body,wall){
   if(!reducedMotion&&graphics.effects==='High')effect(end.clone().addScaledVector(back,.046),arena.id===2?0xb5efff:0xffcd84,.093,.081,null,null,true);
  }
  if(!body&&!wall)return;
- const shades=body?[0xff3348,0xff9971]:[[0xffbb44,0xfff2ab],[0xd29f67,0xffdfaf],[0x8eceed,0xfaffff],[0x49e8ff,0xffbe76]][arena.id];
+ liveChips=true;
+ const shades=body?[0xff3348,0xff9971]:impactColors[arena.id];
  const n=reducedMotion?2:graphics.effects==='Low'?4:body?8:6;
  for(let i=0;i<n;i++){
   let f=chips.find(f=>f.left<=0);
@@ -2730,8 +2751,14 @@ function pressInput(code,e){
 }
 // HUD positions live in safe-area coordinates. Only adjustments are saved,
 // so untouched controls continue to adapt to aspect ratio and browser chrome.
-const hudNames={stick:'Move',shoot:'Fire',offFire:'Left fire',scopeBtn:'Aim',leap:'Jump',duck:'Crouch',refill:'Reload',slots:'Weapons',menuBtn:'Pause',scoresBtn:'Scoreboard',inspectBtn:'Inspect weapon',useBtn:'Use door / lift',health:'Health',loadout:'Ammo',board:'Score',ping:'FPS / ping'};
-const counters=['health','loadout','board','ping'],rotatedEdits=new Map(),sessionLayouts=new Map();
+const radar=createMinimap($('minimap'));
+try{$('showMap').checked=localStorage.getItem('breachline.minimap')!=='off'}catch{}
+$('showMap').onchange=()=>{
+ try{localStorage.setItem('breachline.minimap',$('showMap').checked?'on':'off')}catch{}
+ radar.clear();layoutHUD();
+};
+const hudNames={minimap:'Minimap',stick:'Move',shoot:'Fire',offFire:'Left fire',scopeBtn:'Aim',leap:'Jump',duck:'Crouch',refill:'Reload',slots:'Weapons',menuBtn:'Pause',scoresBtn:'Scoreboard',inspectBtn:'Inspect weapon',useBtn:'Use door / lift',health:'Health',loadout:'Ammo',board:'Score',ping:'FPS / ping'};
+const counters=['health','loadout','board','ping','minimap'],rotatedEdits=new Map(),sessionLayouts=new Map();
 const touchIds=Object.keys(hudNames).filter(id=>!counters.includes(id));
 let layoutKey='',savedLayout={},draft=null,chosen='',drag=null,unit=55,positions={};
 let inputChoice='auto',touchSense=1;
@@ -2805,7 +2832,21 @@ function layoutHUD(){
   put('board',w/2,51);
   put('ping',w*.97-111,w<910?111:51);
  }
- for(const id of availableItems())placeItem(id);
+ for(const id of availableItems())if(id!=='minimap')placeItem(id);
+ const map=$('minimap');
+ map.hidden=!$('showMap').checked&&!box.classList.contains('editPreview');
+ let size=clamp(Math.min(h*.24,w*.18),108,222),x=w*.03+size/2,y=22+size*.45;
+ if(touchMode){
+  const bounds=box.getBoundingClientRect(),rects=[];
+  for(const id of availableItems())if(id!=='minimap'){
+   const r=$(id).getBoundingClientRect();
+   if(r.width)rects.push({left:r.left-bounds.left,right:r.right-bounds.left,top:r.top-bounds.top,bottom:r.bottom-bounds.top});
+  }
+  [x,y,size]=fitMap(w,h,clamp(Math.min(w*.32,h*.26),83,173),rects);
+ }
+ put('minimap',x,y,size,size*.9);
+ placeItem('minimap');
+ if(!map.hidden&&!game&&!box.hidden)radar.draw(arena,[world.spawnAt(arena,0)],0,false,now());
  if(draft)displayChoice();
 }
 function itemData(id){return (draft||savedLayout)[id]||positions[id]}
@@ -3298,6 +3339,7 @@ function teamStatus(viewer){
 }
 let phaseText='',phaseSub='',count=-1,lastFrame=now(),matchId=0;
 function clearRound(){
+ radar.clear();
  $('hud').classList.remove('burning');$('surfaceStatus').hidden=true;$('useBtn').classList.remove('available');
  stopSignature();restoreRig(view);localFall=0;
  overlayKey=null;nextHud=0;
@@ -4138,7 +4180,7 @@ function predict(u,dt,shot){
  const flags=u.c|(u.sprint<<1)|(u.j<<2)|(u.fire<<3)|(u.r<<4)|(u.ads<<5)|(u.use<<6);
  batch.push([id,+dt.toFixed(6),+u.yaw.toFixed(5),+u.pitch.toFixed(5),+u.x.toFixed(4),+u.f.toFixed(4),flags,u.w,u.fire?u.stamp:0]);
  if(pending.length>480)pending.splice(0,pending.length-480);
- if(shot||batch.length>=48||now()-lastSend>=1/30){
+ if(shot||u.use||batch.length>=48||now()-lastSend>=1/30){
   send({type:shot?'fire':'input',r:game.r,id:game.id,cmd:batch,life:deathmatch()?game.stats[local][1]:undefined,rayOrigin:shot?.rayOrigin,rayDir:shot?.rayDir});
   batch=[];lastSend=now();
  }
@@ -4174,7 +4216,8 @@ function applyState(d){
  if(g.ffa&&next.some((p,i)=>p.team!==i))return;
  // Ignore late updates from a superseded round or a previous match.
  if(game&&(g.id<game.id||!fresh&&(g.r<game.r||!round&&d.stamp<lastStamp)))return;
- world.receiveDevices(arena,d.devices);previousMap=mapId;
+ if(!Number.isFinite(d.stamp)||!world.receiveDevices(arena,d.devices))return;
+ previousMap=mapId;
  const old=players;game=g;players=next;local=d.slot;
  if(!round&&d.type!=='motion')actors.forEach((actor,i)=>{if(players[i].hp>0)remotePaint(actor,i)});
  if(fresh)enterGame();
@@ -4479,6 +4522,7 @@ function playFrame(dt,elapsed,t,render=true){
  if(!scope&&(p.hp>0||localFall<.38)){renderer.clearDepth();renderer.render(weaponsScene,gunCam)}
  endScene();
  if(t>=nextHud||hudPhase!==game.phase){hudPhase=game.phase;nextHud=t+1/60;hud(p)}
+ radar.draw(arena,players,local,online()&&game.ffa===false,t);
  overlay(p,scope);teamOverlay(p);
  updateEffects(delta);
  hit=Math.max(0,hit-delta);hurt=Math.max(0,hurt-delta);shake=Math.max(0,shake-delta);flash=Math.max(0,flash-delta);
@@ -4498,6 +4542,13 @@ let lastDraw=0,nextDraw=0;
 // Prepare a single resource at a time, only while the lobby is idle.
 // Low and memory-constrained devices load only the selected arena.
 function* prepareLobby(){
+ // First-person and instanced impact programs otherwise compile on the
+ // first rendered weapon and first hit. Never add warm-up objects to play.
+ renderer.compileAsync(weaponsScene,gunCam).catch(()=>{});
+ yield;
+ if(!fragments.instanceColor)fragments.setColorAt(0,chipColor);
+ renderer.compileAsync(fragments,camera,arena.scene).catch(()=>{});
+ yield;
  for(const m of maps){
   if(m.scene)continue;
   build(m);
@@ -4512,7 +4563,9 @@ function* prepareLobby(){
    renderer.initTexture(tex);
    yield;
   }
-  if(m!==arena)renderer.compile(m.scene,camera);
+  if(m!==arena)renderer.compileAsync(m.scene,camera).catch(()=>{ /* retry on first render */ });
+  yield;
+  if(!m.nodes)graph(m);
   yield;
  }
 }

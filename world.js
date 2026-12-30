@@ -17,11 +17,13 @@ export function spawnAt(arena,i,w=0){
 export function overlap(x,z,b,r=R){
  const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);return dx*dx+dz*dz<r*r-1e-9;
 }
+// Grid entries include a .4 m margin for the .34 m body. Re-query after a push.
+const cellAt=(m,p)=>m.cells?.get(Math.floor(p.x/3)*100+Math.floor(p.z/3));
 function resolveWalls(arena,p,oldX,oldZ){
  const h=height(p);
  for(let i=0;i<5;i++){
   let blocked=false;
-  for(const b of arena.walls){
+  for(const b of cellAt(arena,p)?.solids||arena.walls){
    if(p.y>=b.y1-.0001||p.y+h<=b.y0+.0001||!overlap(p.x,p.z,b))continue;
    let x=p.x-clamp(p.x,b.x0,b.x1),z=p.z-clamp(p.z,b.z0,b.z1),l=Math.hypot(x,z);
    if(l<.00001){
@@ -78,14 +80,14 @@ export function move(arena,p,u,dt,play=()=>{}){
   const ox=p.x,oz=p.z;
   p.x+=(p.vx+p.carry)*step;p.z+=p.vz*step;
   // Climb one tread at a time. Never step up a sheer cliff or a wall.
-  if(p.ground)for(const b of arena.floors){
+  if(p.ground)for(const b of cellAt(arena,p)?.floors||arena.floors){
    const rise=b.y1-p.y;
    if(rise>.0001&&rise<=.285&&overlap(p.x,p.z,b)&&
       !arena.walls.some(q=>q.y0>=p.y+height(p)-.001&&q.y0<b.y1+height(p)&&overlap(p.x,p.z,q)))p.y=b.y1;
   }
   resolveWalls(arena,p,ox,oz);
   const prev=p.y,h=height(p);p.vy-=20*step;p.y+=p.vy*step;p.ground=false;
-  for(const b of arena.boxes){
+  for(const b of cellAt(arena,p)?.boxes||arena.boxes){
    if(!overlap(p.x,p.z,b))continue;
    if(prev>=b.y1-.0001&&p.y<=b.y1&&p.vy<=0){p.y=b.y1;p.ground=true;p.vy=0}
    else if(prev+h<=b.y0+.0001&&p.y+h>=b.y0&&p.vy>0){p.y=b.y0-h;p.vy=0}
@@ -138,15 +140,26 @@ export function resetDevices(m){
 }
 export function packDevices(m){return m.devices.map(d=>[d.amount,d.to])}
 export function receiveDevices(m,rows){
- if(!Array.isArray(rows)||rows.length!==m.devices.length)return;
- rows.forEach((r,i)=>{
-  if(!Array.isArray(r)||!Number.isFinite(r[0])||![0,1].includes(r[1]))return;
-  const d=m.devices[i];d.amount=clamp(r[0],0,1);d.to=r[1];syncDevice(m,d)
- })
+ // A partial update can leave a rider at a different height from the car.
+ if(!Array.isArray(rows)||rows.length!==m.devices.length)return false;
+ for(const r of rows)if(!Array.isArray(r)||!Number.isFinite(r[0])||r[0]<0||r[0]>1||r[1]!==0&&r[1]!==1)return false;
+ for(let i=0;i<rows.length;i++){
+  const d=m.devices[i],r=rows[i];d.amount=r[0];d.to=r[1];syncDevice(m,d);
+ }
+ return true;
 }
 export function nearby(m,p){
  if(!p||!p.hp)return;
- return m.devices.find(d=>d.gate?inside(p,d.part,1.42)&&(p.ride||p.ground&&(Math.abs(p.y-m.H)<.1||p.y<.1)):p.y<2&&inside(p,d.part,1.85))
+ if(p.ride)return m.devices[p.ride-1];
+ // Door and shutter activation areas overlap. Target the closest panel edge.
+ let best,dist=Infinity;
+ for(const d of m.devices){
+  const b=d.part;
+  if(d.gate?!(inside(p,b,1.42)&&p.ground&&(Math.abs(p.y-m.H)<.1||p.y<.1)):p.y>=2||!inside(p,b,1.85))continue;
+  const r=(p.x-clamp(p.x,b.x0,b.x1))**2+(p.z-clamp(p.z,b.z0,b.z1))**2;
+  if(r<dist){best=d;dist=r}
+ }
+ return best;
 }
 export function action(m,d,p){
  if(d.amount!==d.to)return d.gate?(d.to?'Going up':'Going down'):(d.to?'Opening':'Closing');
@@ -169,7 +182,8 @@ export function interact(m,p,players){
  d.to=1-d.to;d.cool=.42;return true;
 }
 export function advanceDevices(m,players,dt){
- for(const [i,d] of m.devices.entries()){
+ for(let i=0;i<m.devices.length;i++){
+  const d=m.devices[i];
   d.cool=Math.max(0,d.cool-dt);
   if(d.to===d.amount)continue;
   const occupants=players.filter(p=>p.hp>0&&p.ride!==i+1&&(d.gate?overlap(p.x,p.z,d.part):inside(p,d.part,R+.025)));

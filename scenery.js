@@ -226,13 +226,22 @@ export function dress(m,{block:B,quad,poly,pipe,faces,metal,arch,facility,market
 }
 
 export function devices(m,T,scene,canvas,tex){
- const movers=[],tiles=new Map();
+ const movers=[],tiles=new Map(),panels=new Map();
+ // The four faces of a landing change together. Submit them in one draw.
+ function group(material,parts){
+  const object=new T.InstancedMesh(new T.BoxGeometry(),material,parts.length),pose=new T.Object3D();
+  parts.forEach(([x,y,z,w,h,d,turn],i)=>{
+   pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.y=turn||0;
+   pose.updateMatrix();object.setMatrixAt(i,pose.matrix);
+  });
+  scene.add(object);return object;
+ }
  const mesh=(geo,mat,x,y,z)=>{
   const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);scene.add(obj);return obj;
  };
  for(const d of m.devices){
   const b=d.part,lift=!!d.gate;
-  const map=canvas(256,256,(c,r)=>{
+  const map=panels.get(d.kind)||canvas(256,256,(c,r)=>{
    r(0,0,256,256,lift?'#16334c':d.kind==='door'?'#825523':'#475b6a');
    for(let y=0;y<256;y+=16){r(0,y,256,2,'#27303a');r(0,y+2,256,1,'#93a5ad')}
    for(let j=0;j<16;j++){
@@ -241,6 +250,7 @@ export function devices(m,T,scene,canvas,tex){
    r(32,95,192,63,'#161d24');c.textAlign='center';c.fillStyle=lift?'#69ffdb':'#ffd482';c.font='bold 31px Arial';
    c.fillText(lift?'LIFT':d.kind.toUpperCase(),128,135,177);
   });
+  panels.set(d.kind,map);
   const panel=mesh(new T.BoxGeometry(b.w,b.h,b.d),new T.MeshBasicMaterial({map}),b.x,b.y,b.z);
   const lamp=new T.MeshBasicMaterial({color:'#ff8e34'});
   if(lift){
@@ -255,25 +265,23 @@ export function devices(m,T,scene,canvas,tex){
     ctx.fillStyle=d.to===d.amount?'#74ffe6':'#ffe358';ctx.font='bold 37px Arial';ctx.textAlign='center';
     ctx.fillText(floor,128,46);label.needsUpdate=true;
    });
+   const signs=[];
    for(const y of [0,m.H]){
-    for(const dir of [-1,1]){
-     const sign=mesh(new T.BoxGeometry(1.31,.33,.076),indicator,b.x,y+2.48,b.z+dir*(b.d/2+.02));
-     if(dir<0)sign.rotation.y=Math.PI;
-    }
-    // Illuminated mesh bars mark the landing that has no car.
-    const bars=new T.Group();scene.add(bars);
-    for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]]){
-     const bar=new T.Mesh(new T.BoxGeometry(dx?.066:b.w,.15,dz?.066:b.d),lamp);
-     bar.position.set(b.x+dx*b.w*.5,y+1.08,b.z+dz*b.d*.5);bars.add(bar)
-    }
+    for(const dir of [-1,1])signs.push([b.x,y+2.48,b.z+dir*(b.d/2+.02),1.31,.33,.076,dir<0?Math.PI:0]);
+    const bars=group(lamp,[[0,1],[0,-1],[1,0],[-1,0]].map(([dx,dz])=>
+     [b.x+dx*b.w*.5,y+1.08,b.z+dz*b.d*.5,dx?.066:b.w,.15,dz?.066:b.d]));
     movers.push(()=>bars.visible=Math.abs(b.y1-y)>.015);
    }
+   group(indicator,signs);
   }
   const light=mesh(new T.BoxGeometry(b.w+.1,.115,b.d+.09),lamp,b.x,lift?.01:2.78,b.z);
+  let amount,to;
   movers.push(()=>{
+   if(amount===d.amount&&to===d.to)return;
+   amount=d.amount;to=d.to;
    panel.position.y=b.y+(lift?.012:0);
    if(lift)light.position.y=b.y-.03;
-   lamp.color.set(d.to!==d.amount?'#ffda64':d.amount?'#42ffe2':'#ff7f38')
+   lamp.color.setHex(d.to!==d.amount?0xffda64:d.amount?0x42ffe2:0xff7f38)
   });
  }
  for(const t of m.zones){
@@ -321,6 +329,8 @@ export function devices(m,T,scene,canvas,tex){
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
   const material=belt||lava?new T.MeshBasicMaterial({map:texel}):new T.MeshPhongMaterial({map:texel,specular:0x98e6ff,shininess:48,normalMap:tex[ice?'snow-nr':'road-nr'],normalScale:new T.Vector2(.19,.19)});
   const tile=mesh(geo,material,0,0,0);tile.receiveShadow=true;
+  // Avoid shading hidden ground a second time under water, ice and lava.
+  tile.renderOrder=1;
   if(!ice)movers.push(t=>{texel.offset.x=-t*(belt?.5:lava?.034:.022);if(!belt)texel.offset.y=t*.037});
  }
  m.animate=t=>{for(const update of movers)update(t)};m.animate(0)
