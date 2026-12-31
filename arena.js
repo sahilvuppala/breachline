@@ -24,7 +24,7 @@ const me=()=>players[local],foe=()=>players[1-local],online=()=>role==='host'||r
 function spawn(i,w=0){
  return world.spawnAt(arena,i,w);
 }
-const eye=p=>1.65-p.c*.55, height=p=>eye(p)+.19, eyes=p=>vec(p.x,p.y+eye(p),p.z);
+const eye=world.eye, eyes=p=>world.eyes(p,vec());
 const aimDir=(yaw,pitch)=>vec(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
 const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 function slab(o,d,b,range){
@@ -47,13 +47,7 @@ function wallRay(o,d,max=100){
 function sight(a,b){
  const d=b.clone().sub(a),length=d.length();return !wallRay(a,d.normalize(),length-.002).box;
 }
-function rayPlayer(o,d,p,max,pad){
- const e=eye(p),h=p.y+e,wide=R+pad,small=.208+pad*.72;
- const bounds=(r,y0,y1)=>({x0:p.x-r,x1:p.x+r,z0:p.z-r,z1:p.z+r,y0,y1});
- const head=slab(o,d,bounds(small,h-.213,h+.19+pad*.4),max);
- const body=slab(o,d,bounds(wide,p.y,h-.213),max);
- return {t:Math.min(head,body),head:head<body};
-}
+function rayPlayer(o,d,p,max,pad){return world.rayPlayer(slab,o,d,p,max,pad)}
 function move(p,u,dt,sound){
  world.move(arena,p,u,dt,sound?(name,v)=>soundAt(p,name,v):undefined);
 }
@@ -71,7 +65,7 @@ function brain(){
  return {state:'SEEK',side:rand()>.5?1:-1,visible:0,strafe:0,retreat:0,nextCover:0,dodge:0,duck:0,jump:0,shot:0,wait:0,goal:0,path:[],repath:0,stuck:0,lastX:0,lastZ:0};
 }
 function think(p,q,dt,a=bot,level=difficulty){
- const k=levels[level],o=eyes(p),target=eyes(q),chest=target.clone();chest.y-=.52-.18*q.c;
+ const k=levels[level],o=eyes(p),target=eyes(q),chest=target.clone();chest.y-=(.52-.18*q.c)*(1-.74*q.prone);
  const head=sight(o,target),body=sight(o,chest),seen=head||body,d=dist(p,q);
  a.visible=seen?a.visible+dt:0;
  for(const f of ['strafe','retreat','dodge','duck','wait','jump','nextCover','repath','goal'])a[f]=Math.max(0,a[f]-dt);
@@ -543,7 +537,7 @@ function write(link,data){
 function send(data){for(const link of links.values())if(link.joined)write(link,data)}
 
 // Compact numeric snapshots keep four-player teams practical for the host.
-const numericFields='x y z yaw pitch vx vz vy c ads hp w cd load draw coyote walk punch slide runBlend slideBlend burn cooled carry ride'.split(' ');
+const numericFields='x y z yaw pitch vx vz vy c ads hp w cd load draw coyote walk punch slide runBlend slideBlend burn cooled carry ride prone lean front tail'.split(' ');
 function pack(p){
  return [p.team,p.name,+p.ai,p.ammo,(+p.ground)|(p.sprinting<<1)|(p.crouchHeld<<2),...numericFields.map(k=>Math.round(p[k]*100000))];
 }
@@ -586,7 +580,8 @@ function rewind(stamp){
    return q.positions.map((p,i)=>{
     const v=prev.positions[i];
     if(deathmatch()&&v.life!==game.stats[i][1])return players[i];
-    return {x:mix(v.x,p.x,f),y:mix(v.y,p.y,f),z:mix(v.z,p.z,f),c:mix(v.c,p.c,f)};
+    return {x:mix(v.x,p.x,f),y:mix(v.y,p.y,f),z:mix(v.z,p.z,f),c:mix(v.c,p.c,f),
+     yaw:lerpAngle(v.yaw,p.yaw,f),lean:mix(v.lean,p.lean,f),prone:mix(v.prone,p.prone,f),front:mix(v.front,p.front,f),tail:mix(v.tail,p.tail,f)};
    });
   }
   prev=q;
@@ -602,10 +597,10 @@ function applyInput(link,d){
  for(const cmd of d.cmd){
   if(!Array.isArray(cmd)||cmd.length!==9||!cmd.every(Number.isFinite))continue;
   const [id,delta,yaw,pitch,x,f,flags,w,stamp]=cmd;
-  if(!Number.isSafeInteger(id)||id<=link.ack||!Number.isInteger(w)||w<0||w>2||delta<=0||delta>.051)continue;
+  if(!Number.isInteger(flags)||flags<0||flags>=768||!Number.isSafeInteger(id)||id<=link.ack||!Number.isInteger(w)||w<0||w>2||delta<=0||delta>.051)continue;
   link.ack=id;const dt=Math.min(link.credit,delta);link.credit-=dt;
   if(dt<.00001)continue;
-  const u={yaw:yaw%(2*pi),pitch:clamp(pitch,-1.48,1.48),x:clamp(x,-1,1),f:clamp(f,-1,1),c:flags&1,sprint:!!(flags&2),j:!!(flags&4),fire:d.type==='fire'&&!!(flags&8)&&cmd===d.cmd.at(-1),r:!!(flags&16),use:!!(flags&64),ads:(flags>>5)&1,w,stamp};
+  const u={yaw:yaw%(2*pi),pitch:clamp(pitch,-1.48,1.48),x:clamp(x,-1,1),f:clamp(f,-1,1),c:flags&1,sprint:!!(flags&2),j:!!(flags&4),fire:d.type==='fire'&&!!(flags&8)&&cmd===d.cmd.at(-1),r:!!(flags&16),use:!!(flags&64),prone:!!(flags&128),lean:(flags>>9)-(flags>>8&1),ads:(flags>>5)&1,w,stamp};
   step(p,u,dt,false,d);
   if(game.phase!=='live'&&game.phase!=='ready')break;
  }
@@ -633,7 +628,7 @@ function reset(){
 }
 function join(c,metadata){
  const reject=reason=>{c.send({type:'reject',reason});setTimeout(()=>c.close(),350);return false};
- if(!metadata?.arsenal||metadata.version!==3)return reject('Refresh the game before joining this server.');
+ if(!metadata?.arsenal||metadata.version!==32)return reject('Refresh the game before joining this server.');
  if(game)return reject('Match in progress. Join after the match.');
  if(members.length>=(freeMode?slotsFFA:teamSize*2))return reject('Room full.');
  const id=nextMember++,m=member(id,metadata.name,freeMode||humanCount(0)<=humanCount(1)?0:1);
@@ -683,7 +678,7 @@ function tick(){
  if(game.phase==='end')return;
  if(game.phase==='live'){
   onlineBots(elapsed);
-  history.push({t,positions:players.map(({x,y,z,c},i)=>({x,y,z,c,life:game.stats[i][1]}))});
+  history.push({t,positions:players.map(({x,y,z,c,yaw,lean,prone,front,tail},i)=>({x,y,z,c,yaw,lean,prone,front,tail,life:game.stats[i][1]}))});
   while(history.length&&history[0].t<t-.32)history.shift();
  }
  if(t-lastSnap>=1/30-.001)snapshot();

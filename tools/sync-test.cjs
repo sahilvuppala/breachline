@@ -30,7 +30,7 @@ const setup=async p=>p.addInitScript(()=>{
 });
 http.createServer((req,res)=>{
  const file=req.url==='/'?'index.html':req.url.slice(1);
- if(/^assets\/[a-z-]+\.webp$/.test(file)){res.writeHead(200,{'Content-Type':'image/webp'});res.end(fs.readFileSync(root+file));return} if(!['minimap.js','levels.js','scenery.js','world.js','navigation.js','visuals.js','feedback.js','index.html','match-worker.js','arena.js'].includes(file)){res.writeHead(404);res.end();return}
+ if(/^assets\/[a-z-]+\.webp$/.test(file)){res.writeHead(200,{'Content-Type':'image/webp'});res.end(fs.readFileSync(root+file));return} if(!['controller.js','minimap.js','levels.js','scenery.js','world.js','navigation.js','visuals.js','feedback.js','index.html','match-worker.js','arena.js'].includes(file)){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('html')?'text/html; charset=utf-8':'text/javascript');
  let src=fs.readFileSync(root+file,'utf8');
  // Controlled shots on the genuine host / worker using each client's saved loadout.

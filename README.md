@@ -1,8 +1,41 @@
-# Breachline V3.1 — Arena Duel
+# Breachline V3.2 — Arena Duel
 
 [Play in your browser](https://sahilvuppala.github.io/breachline/) · [Play the V1.1 fallback](https://sahilvuppala.github.io/breachline/v1.1.html) · [Open Online](https://sahilvuppala.github.io/breachline/#online)
 
 Play **Team Deathmatch**, **Free for All**, **1v1**, **2v2**, **3v3** or **4v4** on five maps. **VS Bot** remains a solo duel with Easy, Medium and Hard difficulties. In team elimination and VS Bot, the first side to win five rounds takes the match. Each round lasts 75 seconds.
+
+## V3.2 · Movement and controls
+
+**Z** toggles prone. Crawl to reduce your profile. Tap Jump once to rise from prone, or crouch to come up low. Hold **X** to peek left or **V** to peek right. Peek works standing or crouched. Cover limits your reach. Your camera, shot origin and exposed head move together. You cannot sprint while prone or peeking. Q and F are free on a fresh profile. Existing assignments stay in place.
+
+**Caps Lock** toggles forward auto-run independently of the Caps Lock light. Toggle again, back up, aim, use machinery, peek, jump, go prone or open a menu to cancel. Press crouch during a full run to slide. Only forward movement gets a sprint bonus. Auto-run clears on death, round changes, loss of control and disconnection.
+
+**Settings → Controls** has separate normal and aim-down-sights (ADS) sliders for mouse, touch and controller. The ADS value applies independently after the weapon's zoom adjustment. Existing mouse and touch values initialize their ADS sliders. The controller starts at 1.00 normal and 0.85 ADS. Binding and sensitivity changes save locally. Each reset affects just the selected controls profile and leaves HUD layouts intact.
+
+Hosts and guests can open **Settings** beside **Ready up**. Returning from settings or the HUD editor preserves your seat, team and vote. Once everyone is ready the match starts, even with Settings open. On desktop, select **Click to resume** if the browser needs another gesture for mouse capture.
+
+Use matching V3.2 clients and server code. Prone and lean change the multiplayer state format. The browser host, match worker and Node process check protocol 32. See [V3.2 validation and performance](V3.2-validation.md).
+
+### Controller
+
+Use a browser that exposes a standard-mapped Gamepad. Press a button with the tab focused to connect. The following names use the Xbox layout. Supported Sony identifiers show the corresponding PlayStation labels. Controller aim uses your stick input, with no assist, target tracking or snapping.
+
+| Action | Default |
+| --- | --- |
+| Move / look | Left / right stick |
+| Sprint / prone | Hold left stick click / toggle right stick click |
+| Jump / crouch or slide | A / B |
+| Peek left / right | Hold LB / RB |
+| Aim / fire | Hold LT / RT |
+| Reload / next weapon | X / Y |
+| Use / scores / previous weapon / inspect | D-pad up / down / left / right |
+| Rifle / shotgun / sniper | Hold View and press A / X / Y |
+| Auto-run | Hold View and click the left stick |
+| Pause | Menu |
+
+In menus, move through controls with the D-pad or left stick. Left and right adjust sliders and dropdowns. A selects, B goes back and the bumpers switch Settings tabs. Use the right stick to scroll, rotate an Armory weapon or move a selected HUD element. Select a player name or room code to open the character grid. Use the same grid to enter a six-digit colour. On results, select a map vote, rematch or return option.
+
+Choose **Controls → Controller** to tune each stick's radial deadzone or select any gameplay binding. Press a button or tilt a stick, optionally while holding View. A conflict swaps the two bindings. Tap View alone to cancel. Menu navigation and the View modifier stay fixed, so a gameplay remap cannot lock you out of Settings. Disconnecting the active pad opens the pause menu. Online matches continue. Browsers may require a click, key or tap for audio, fullscreen or clipboard permission.
 
 ## V3.1 · Stability and minimap
 
@@ -221,6 +254,9 @@ Open the game in landscape for the widest view. Portrait works too. Touch contro
 | Action | Touch input |
 | --- | --- |
 | Move and sprint | Drag the left stick. Push it forward to the edge to sprint. |
+| Auto-run | Drag upward into RUN and lift. Tap STOP or move the stick again to cancel. Disable the zone under Controls → Touch. |
+| Prone | Tap the lying player. Tap again to stand. |
+| Peek | Tap a leaning player to peek. Tap again to centre or tap the other side to switch. |
 | Look and shoot | Swipe in open space to look. Hold either bullet button to fire and drag it to adjust your aim. |
 | Aim or scope | Tap the crosshair to toggle. |
 | Crouch or slide | Tap the crouching player to toggle crouch. Tap it while sprinting to slide. Hold through the slide to stay low until release. |
@@ -239,7 +275,7 @@ Choose **Save** to keep edits, **Cancel** to discard them, or **Reset** then **S
 
 ## Keyboard and mouse
 
-Open **Settings → Controls** from the lobby or press **Esc** during a match and choose **Controls**. Select a primary or alternate slot, then press a key, click a mouse button or scroll the wheel. Changes save automatically in this browser for this site. Press **Esc** to cancel a change, **Backspace** to clear an alternate, or **Reset defaults** to restore the layout below.
+Open **Settings → Controls** from the lobby or press **Esc** during a match and choose **Controls**. Select a primary or alternate slot, then press a key, click a mouse button or scroll the wheel. Changes save automatically in this browser for this site. Press **Esc** to cancel a change, **Backspace** to clear an alternate, or **Reset keyboard** to restore the layout below.
 
 | Action | Input |
 | --- | --- |
@@ -249,6 +285,9 @@ Open **Settings → Controls** from the lobby or press **Esc** during a match an
 | Reload | R |
 | Jump | Space |
 | Sprint | Hold either Shift key while moving forward |
+| Auto-run | Caps Lock |
+| Prone | Z |
+| Peek left or right | Hold X or V |
 | Crouch | Hold C |
 | Slide | Press C while sprinting on the ground |
 | Scoreboard | Hold Tab |
@@ -264,7 +303,7 @@ Serve the repository root with a static HTTP server. With Python 3 installed, ru
 
 ## How it works
 
-The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep all root JavaScript modules including `minimap.js`, plus `assets/`, alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 original WebP textures and five map previews total about 3.53 MiB. No additional game libraries or paid services are required.
+The game runs from `index.html` over HTTP without a build step. It loads Three.js 0.170.0 and PeerJS 1.5.4 from CDNs. Keep all root JavaScript modules including `controller.js` and `minimap.js`, plus `assets/`, alongside the page. The [asset credits and licences](ASSETS.md) list every external surface and panorama. The 19 original WebP textures and five map previews total about 3.53 MiB. No additional game libraries or paid services are required.
 
 The renderer uses indexed geometry batches, shared sign artwork, lower-detail distant operators, packed normal and roughness textures, cached soft shadows and contact darkening. Glass samples the sky. Neon Row reflects selected illuminated details at up to 384 × 216 when street reflections are enabled. Surface relief and metal highlights use Three.js standard materials. Collision, movement, bot visibility and shots use the shared V3 layout data. Audio is synthesized with Web Audio.
 

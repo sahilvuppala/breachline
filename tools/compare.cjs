@@ -27,7 +27,7 @@ function stats(frames){
 const csv=['version,arena,segment,frames,fps,p95_ms,p99_ms,over50_ms_count,max_ms,cpu_ms,calls,triangles,used_heap_MiB,backing_MiB,select_ms,first_sync_ms,geometries,textures'];
 for(const [v,runs] of versions.entries()){
  const row=(name,leg,frames,extras=[])=>{
-  const line=[v?'V3.1':'V3',name,leg,...stats(frames),...extras].map(n=>typeof n==='number'?+n.toFixed(3):n);
+  const line=[v?'V3.2':'V3.1',name,leg,...stats(frames),...extras].map(n=>typeof n==='number'?+n.toFixed(3):n);
   if(leg==='all')console.log(line.join(' '));
   csv.push(line.join(','));
  };

@@ -1,6 +1,7 @@
 // Local test copy only. Install Playwright, Three 0.170.0 and ws. PEER_JS may point to peerjs.min.js 1.5.4.
 // node tools/v3-browser.cjs active v3 180 C   (also v24, or bench for the frozen 720p sweep)
-// Other targets: shots, input, network, worker. Outputs go to BENCH_OUT or bench-results.
+// Profile samples GPU queries separately. Neon and island run 10 repeat pairs.
+// 'baseline' reads V3.1 from Git. 'v3' reads this working tree. Set BENCH_OUT to save artifacts.
 const fs=require('node:fs'),cp=require('node:child_process'),assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright');
 const three=path.join(path.dirname(require.resolve('three')),'three.module.js');
@@ -8,9 +9,9 @@ const peer=process.env.PEER_JS||require.resolve('peerjs/dist/peerjs.min.js');
 const target=process.argv[2]||'shots',v=process.argv[3]||'v3';
 const base=path.join(__dirname,'..'),out=path.resolve(process.env.BENCH_OUT||'bench-results');
 fs.mkdirSync(out,{recursive:true});
-assert(['runtime','gpu','routes','hud','active','bench','network','worker','input','shots'].includes(target));
-const read=f=>v!=='v24'&&v!=='baseline'?fs.readFileSync(path.join(base,f),'utf8'):cp.execFileSync('git',['show',(v==='baseline'?'d740f22':'20dd44b')+':'+f],{cwd:base,encoding:'utf8'});
-const active=target==='active'||target==='routes';
+assert(['controls','profile','neon','island','lifts','runtime','gpu','routes','hud','active','bench','network','worker','input','shots'].includes(target));
+const read=f=>v!=='v24'&&v!=='baseline'?fs.readFileSync(path.join(base,f),'utf8'):cp.execFileSync('git',['show',(v==='baseline'?'ffe2e290752fd30a900da3c76f375ebfcf7c9487':'20dd44b')+':'+f],{cwd:base,encoding:'utf8'});
+const active=target==='active'||['routes','profile','neon','island','lifts'].includes(target);
 let setup;
 if(target==='network'||target==='worker'){
 // Local development relay for PeerJS offer/answer and ICE.
@@ -52,7 +53,7 @@ async function open(b,width=1280,height=720,touch=false,network=false){
   if(new URL(r.request().url()).hostname!=='127.0.0.1')return r.continue();
   if(f.startsWith('assets/'))return r.fulfill({contentType:'image/webp',path:path.join(base,f)});
   if(f.endsWith('.js'))return r.fulfill({...js,body:read(f)});
-  const ext=`window.probe={T,world,showShot,
+  const ext=`window.probe={T,world,showShot,${v==='v3'?'controller,get autoRun(){return autoRun},get panel(){return panel},get members(){return members},get self(){return selfMember()},get pref(){return pref},actors,eyes,':''}
  squad(i,ffa){
   if(game)toMenu();selectMap(i);role='host';locked=true;freeMode=ffa;teamRace=!ffa;
   lineup=Array.from({length:6},(_,i)=>({id:i,team:i%2,name:'Seat '+i,ai:false,skins:[i%6,1,2]}));
@@ -87,6 +88,7 @@ const write=(n,data)=>fs.writeFileSync(path.join(out,n),data);
 (async()=>{
  const b=await chromium.launch({channel:'msedge',args:['--enable-gpu','--use-angle=d3d11']});
  try{
+ if(target==='controls')await require('./controls-test.cjs')(await open(b),await open(b,812,375,true),out);
  if(target==='runtime'){
   const p=await open(b,1280,720);
   if(await p.evaluate(()=>navigator.deviceMemory>4))await p.waitForFunction(()=>idleDone(),null,{timeout:45000});
@@ -122,10 +124,16 @@ const write=(n,data)=>fs.writeFileSync(path.join(out,n),data);
   const p=await open(b,1920,1080);
   await require('./gpu.cjs')(p);
  }
- if(target==='routes'){
+ if(['routes','profile','neon','island','lifts'].includes(target)){
   const p=await open(b,1920,1080);
-  const data=await require('./routes.cjs')(p,b.version());
-  write('routes-'+v+'-'+(process.argv[4]||'1')+'.json',JSON.stringify(data))
+  // Optional single-factor diagnostics use the same route with a test-only CSS change.
+  if(process.env.DIAG==='banner')await p.addStyleTag({content:'#banner h3{text-shadow:none!important}'});
+  if(process.env.DIAG==='motion')await p.addStyleTag({content:'#killFeed>div{animation:none!important}'});
+  if(process.env.DIAG==='edge')await p.addStyleTag({content:'#killFeed>div{border-radius:0!important;border:0!important}'});
+  if(process.env.DIAG==='feed')await p.addStyleTag({content:'#killFeed{display:none!important}'});
+  if(process.env.DIAG==='ui')await p.addStyleTag({content:'#hud{visibility:hidden!important}'});
+  const data=await require('./routes.cjs')(p,b.version(),target);
+  write(target+'-'+v+'-'+(process.argv[4]||'1')+'.json',JSON.stringify(data))
  }else if(target==='bench'||active){
   const p=active?await open(b,1920,1080):await open(b);
   const data=await p.evaluate(()=>{const gl=probe.renderer.getContext();return {gpu:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),settings:probe.graphics,size:[gl.drawingBufferWidth,gl.drawingBufferHeight]}});
@@ -215,11 +223,40 @@ const write=(n,data)=>fs.writeFileSync(path.join(out,n),data);
   await click(p,'#host');await p.waitForSelector('#room');
   const code=await p.innerText('#room');await q.fill('#code',code);await click(q,'#join');await q.waitForSelector('#ready');
   if(i>0){await p.selectOption('#fill','full');await q.waitForTimeout(400)}
-  await click(p,'#enter');await click(q,'#enter');await Promise.all(pages.map(x=>wait(x,()=>probe.game?.phase==='live')));
+  if(v==='v3'&&i<=1){
+   const first=pages[i],last=pages[1-i];
+   await click(first,'#enter');
+   await wait(first,()=>probe.self.ready);
+   const roomState=x=>x.evaluate(()=>[probe.self.id,probe.self.team,probe.self.ready,document.querySelector('#room').textContent]);
+   for(const x of pages){
+    const before=await roomState(x);
+    await x.screenshot({path:path.join(out,'room-'+i+'-'+(x===p?'host':'guest')+'.png')});
+    await click(x,'#roomSettings');
+    await click(x,'[aria-controls=controls]');await click(x,'#touchTab');
+    await x.fill('#touchAds','1.35');await click(x,'[aria-controls=graphics]');await x.selectOption('#fpsCap','60');
+    await click(x,'[aria-controls=hudPrefs]');await click(x,'#hudPrefs [data-edit]');await click(x,'#hudSave');
+    await click(x,'#settings [data-close]');await x.waitForSelector('#ready');
+    assert.deepEqual(await roomState(x),before);
+   }
+   await click(first,'#roomSettings');await click(last,'#enter');
+   console.log('settings, HUD, ready state and start from settings passed',i);
+  }else{await click(p,'#enter');await click(q,'#enter')}
+  await Promise.all(pages.map(x=>wait(x,()=>probe.game?.phase==='live')));
   const snapshot=()=>Promise.all(pages.map(x=>x.evaluate(()=>[probe.mapId,probe.players.length,probe.game.ffa,probe.game.tdm])));
   const res=await snapshot();assert.deepEqual(res[0],res[1]);if(map!==5)assert.equal(res[0][0],i);else assert.notEqual(res[0][0],4);
   console.log('WebRTC',i,res,'loopback ping ms',await Promise.all(pages.map(x=>x.evaluate(()=>probe.ping))));
   if(i===0){
+   if(v==='v3'){
+    await q.tap('#proneBtn');
+    await Promise.all(pages.map(x=>wait(x,()=>probe.players[1].prone>.94)));
+    await q.tap('#proneBtn');
+    await Promise.all(pages.map(x=>wait(x,()=>probe.players[1].prone===0)));
+    await q.tap('#peekRight');
+    await Promise.all(pages.map(x=>wait(x,()=>probe.players[1].lean>.85)));
+    await q.tap('#peekRight');
+    await Promise.all(pages.map(x=>wait(x,()=>probe.players[1].lean===0)));
+    console.log('predicted stance and authoritative snapshots passed');
+   }
    await p.evaluate(()=>Object.assign(probe.players[1],{x:7.9,z:.25}));
    await q.waitForSelector('#useBtn');await q.tap('#useBtn');
    await Promise.all(pages.map(x=>wait(x,()=>probe.arena.devices.some(d=>d.amount===1))));

@@ -1,5 +1,13 @@
 # Breachline changelog
 
+## V3.2 · Movement and controls
+
+- Added prone, left and right peek, and forward auto-run with animated poses, collision checks, touch HUD editing and saved bindings.
+- Added standard gamepad navigation and gameplay, remapping with conflict swaps, deadzones and independent normal and ADS settings across all three input profiles.
+- Added Settings inside the online lobby. Opening it does not change teams, seats or readiness.
+- Updated prediction, lag compensation and authoritative movement together. Use protocol 32 on every client and server.
+- Prepared impact and muzzle-flash materials before combat, simplified the kill feed border and fixed a collision at the edge of a floor when falling. See [V3.2 validation](V3.2-validation.md).
+
 ## V3.1 · Stability and minimap
 
 - Added a north-up minimap built from each arena's actual floors, walls, cover, stairs and zones. It shows the player and living allies only, with floor indicators and live machinery. FFA and solo show only the local arrow.
